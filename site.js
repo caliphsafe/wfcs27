@@ -16,3 +16,38 @@ for(const el of document.querySelectorAll('.art-card,.game,.tcard,.lp-art .card'
 }
 const galleryDeck=document.querySelector('.collector-deck');if(galleryDeck){for(const a of galleryDeck.querySelectorAll('.game')){a.addEventListener('focus',()=>a.scrollIntoView({block:'nearest',inline:'center',behavior:reduce.matches?'instant':'smooth'}))}}
 const heroArt=document.querySelector('.hero__art');heroArt?.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();document.querySelector(e.key==='ArrowRight'?'[data-hero-next]':'[data-hero-prev]')?.click()}});
+
+const guideSearch = document.querySelector('#guide-search');
+if (guideSearch) {
+  const status = document.querySelector('.guide-status');
+  const guides = [...document.querySelectorAll('.guide-index li')];
+  const normalize = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function filterGuides() {
+    const terms = normalize(guideSearch.value).trim().split(/\s+/);
+    let matches = 0;
+    for (const guide of guides) {
+      const title = normalize(guide.querySelector('a').firstChild.textContent);
+      guide.hidden = !terms.every(term => title.includes(term));
+      if (!guide.hidden) matches++;
+    }
+    status.textContent = matches ? matches + (matches === 1 ? ' guide' : ' guides') : 'No guides found. Try another title.';
+  }
+  guideSearch.hidden = false;
+  guideSearch.addEventListener('input', filterGuides);
+  filterGuides();
+}
+
+const story = document.querySelector('.article__content');
+if (story) {
+  const header = document.querySelector('.site-header');
+  function updateReadingProgress() {
+    const bounds = story.getBoundingClientRect();
+    const distance = Math.max(1, bounds.height + header.offsetHeight - innerHeight);
+    const progress = (header.offsetHeight - bounds.top) / distance;
+    header.style.setProperty('--read', Math.min(1, Math.max(0, progress)));
+  }
+  window.addEventListener('scroll', updateReadingProgress, {passive: true});
+  window.addEventListener('resize', updateReadingProgress);
+  window.addEventListener('load', updateReadingProgress);
+  updateReadingProgress();
+}
