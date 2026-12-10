@@ -1,0 +1,98 @@
+[
+  {
+    "route": "/",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 190,
+    "retained_text_nodes": 190
+  },
+  {
+    "route": "/blog",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 79,
+    "retained_text_nodes": 79
+  },
+  {
+    "route": "/pokemon-cards",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 88,
+    "retained_text_nodes": 88
+  },
+  {
+    "route": "/sports-cards",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 85,
+    "retained_text_nodes": 85
+  },
+  {
+    "route": "/one-piece-cards",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 81,
+    "retained_text_nodes": 81
+  },
+  {
+    "route": "/sell-your-cards",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 110,
+    "retained_text_nodes": 110
+  },
+  {
+    "route": "/blog/why-are-pokemon-cards-expensive",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 100,
+    "retained_text_nodes": 100
+  },
+  {
+    "route": "/blog/how-to-trade-cards-safely",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 103,
+    "retained_text_nodes": 103
+  },
+  {
+    "route": "/blog/best-pokemon-cards-for-binders",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 103,
+    "retained_text_nodes": 103
+  },
+  {
+    "route": "/blog/sports-card-buying-guide",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 99,
+    "retained_text_nodes": 99
+  },
+  {
+    "route": "/blog/how-to-organize-card-binders",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 101,
+    "retained_text_nodes": 101
+  },
+  {
+    "route": "/blog/pokemon-pull-rate-examples",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 103,
+    "retained_text_nodes": 103
+  },
+  {
+    "route": "/blog/one-piece-deck-building-example",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 98,
+    "retained_text_nodes": 98
+  },
+  {
+    "route": "/blog/inspect-card-centering",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 96,
+    "retained_text_nodes": 96
+  },
+  {
+    "route": "/blog/one-piece-decks-versus-singles",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 97,
+    "retained_text_nodes": 97
+  },
+  {
+    "route": "/blog/new-collector-buying-guide-trading-cards",
+    "missing_original_text_nodes": {},
+    "original_text_nodes": 104,
+    "retained_text_nodes": 104
+  }
+]

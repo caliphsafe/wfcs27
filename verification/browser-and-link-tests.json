@@ -1,0 +1,957 @@
+{
+  "routes": 16,
+  "local_link_and_asset_errors": [],
+  "link_references": 580,
+  "image_references": 98,
+  "browser_checks": [
+    {
+      "route": "/",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Trading Card Guides & Shop News | Waterfront Card Shop, New Bedford",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/best-pokemon-cards-for-binders",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "12 Best Pokemon Cards for Binders to Collect",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-organize-card-binders",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Organize Card Binders Without the Chaos",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/how-to-trade-cards-safely",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Trade Cards Safely Without Regrets",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/inspect-card-centering",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "How to Inspect Card Centering Before You Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/new-collector-buying-guide-trading-cards",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "New Collector Buying Guide for Trading Cards",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-deck-building-example",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Deck Building Example for New Players",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/one-piece-decks-versus-singles",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Decks Versus Singles - What to Buy",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/pokemon-pull-rate-examples",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pokemon Pull Rate Examples: What Packs Can Teach You",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/sports-card-buying-guide",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Buying Guide for New Collectors",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/blog/why-are-pokemon-cards-expensive",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Why Are Pokemon Cards Expensive? 7 Real Reasons",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/one-piece-cards",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "One Piece Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/pokemon-cards",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Pok\u00e9mon Cards in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sell-your-cards",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sell Pok\u00e9mon & Sports Cards in New Bedford, MA | Waterfront",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 375,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    },
+    {
+      "route": "/sports-cards",
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "title": "Sports Card Shop in New Bedford, MA | Waterfront Card Shop",
+      "page_errors": []
+    }
+  ],
+  "interaction_checks": [
+    {
+      "test": "mobile menu and Escape focus",
+      "passed": true
+    },
+    {
+      "test": "hero carousel controls / reduced motion",
+      "passed": true
+    },
+    {
+      "test": "review navigation and dots",
+      "passed": true
+    },
+    {
+      "test": "gallery image and Escape close",
+      "passed": true
+    },
+    {
+      "test": "4-second automatic carousel advance",
+      "passed": true
+    }
+  ],
+  "excluded_original_links": [
+    "/blog/best-card-sleeves-for-pokemon",
+    "/blog/booster-boxes-what-collectors-should-know",
+    "/blog/card-grading-is-your-best-pull-worth-it",
+    "/blog/card-storage",
+    "/blog/elite-trainer-box-comparison",
+    "/blog/graded-cards-versus-raw",
+    "/blog/how-to-build-one-piece-decks",
+    "/blog/how-to-evaluate-sports-cards",
+    "/blog/how-to-inspect-card-centering",
+    "/blog/how-to-price-card-singles",
+    "/blog/how-to-price-vintage-cards",
+    "/blog/how-to-sell-duplicate-cards",
+    "/blog/identify-fake-pokemon-cards",
+    "/blog/japanese-vs-english-cards-pokemon-collectors",
+    "/blog/local-card-shops-versus-online",
+    "/blog/one-piece-collecting-guide-new-card-fans",
+    "/blog/pokemon-authenticity-spot-fake-cards",
+    "/blog/pokemon-card-condition-guide",
+    "/blog/pokemon-card-rarity-guide",
+    "/blog/pokemon-products-for-new-players",
+    "/blog/pokemon-singles-versus-sealed",
+    "/blog/pokemon-trading-cards-buy-collect-play",
+    "/blog/retail-packs-versus-hobby-boxes",
+    "/blog/sports-card-collecting-trends-2026",
+    "/blog/sports-card-parallels-guide",
+    "/blog/trade-cards-locally-new-bedford",
+    "/blog/what-pokemon-trading-cards-are-worth-money",
+    "/blog/what-pokemon-trading-cards-to-buy"
+  ],
+  "external_network": "Normal URL navigation denied by Chromium policy. Browser tests render HTML, CSS, JS and local images inline in about:blank; map iframe disabled, no external links tested."
+}
