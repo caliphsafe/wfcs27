@@ -90,3 +90,92 @@ html:not(.js) .reviews__stage{display:flex;flex-direction:column;gap:12px}html:n
 @media(max-width:760px) {
   .about__grid .h2, .trade__grid .h2 {font-size:clamp(32px,9vw,56px)}
 }
+
+@font-face {
+  font-family: Anton;
+  src: url('/assets/anton.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Bangers;
+  src: url('/assets/bangers.woff2') format('woff2');
+  font-display: swap;
+}
+:root { --display: Anton, Impact, sans-serif }
+.hero__title, .section-head .h2, .reviews__head .h2, .lp-band h2,
+.archive .page-hero__title, .visit .h2, .article__cta h2 {
+  font-family: Bangers, Anton, sans-serif;
+  letter-spacing: .015em;
+  font-weight: 400;
+  line-height: 1;
+}
+.hero__title {
+  transform:rotate(-3deg);
+  font-size:clamp(58px,6.95vw,108px);
+  color:var(--cream);
+  -webkit-text-stroke:.045em var(--ink);
+  paint-order:stroke fill;
+  text-shadow: .035em .045em var(--ink);
+}
+.hero__title span + span {font-size:.88em}
+.hero .flagship {
+  width:48%;
+  aspect-ratio:4/5;
+  left:25%;
+  top:6%;
+  --angle:-3deg;
+  background:none;
+  overflow:visible;
+  filter:drop-shadow(5px 9px 0 #0C1A2C99);
+}
+.hero .flagship img {object-fit:contain; border-radius:0}
+.hero .frame-mix .left {left:5%}
+.hero .frame-mix .right {left:61%}
+.hero .frame-mix .fourth {left:64%}
+.hero-frame .deck-seal {width:clamp(58px,7vw,94px)}
+.site-header .brand img {width:auto; height:72px}
+.hero:before {opacity:.36; background-size:7px 7px}
+.reviews, .games, .blog-page {
+  background-image:radial-gradient(#07565d20 1px,transparent 1.4px);
+  background-size:8px 8px;
+}
+.panel-portrait {
+  --accent:var(--yellow);
+  display:block;
+  width:clamp(125px,14vw,205px);
+  aspect-ratio:1;
+  border:4px solid var(--ink);
+  border-radius:50%;
+  background: url('/assets/lineup.webp') var(--position) 0 / 560% auto no-repeat,
+              radial-gradient(#0c1a2c33 1px,transparent 1.5px) 0 0 / 7px 7px,
+              var(--accent);
+  box-shadow:0 0 0 4px var(--cream), 6px 9px 0 3px var(--ink);
+  transform:rotate(-5deg);
+}
+.nina {--position:5%}
+.marco {--position:27%;--accent:var(--cyan)}
+.jalen {--position:49%;--accent:var(--red)}
+.mina {--position:73%;--accent:var(--yellow)}
+.adrian {--position:96%;--accent:var(--red)}
+.lp-band {grid-template-columns:auto minmax(0,1fr) auto}
+.lp-band:has(> :last-child:nth-child(2)) {grid-template-columns:auto minmax(0,1fr)}
+.lp-band h2 {font-size:clamp(34px,4vw,60px)}
+.article__cta .panel-portrait, .archive .panel-portrait, .visit__cta .panel-portrait {
+  float:right; margin:0 0 20px 24px;
+}
+.visit__cta .panel-portrait {width:clamp(90px,10vw,145px)}
+.archive .page-hero .container,.visit__cta,.article__cta {display:flow-root}
+@media(max-width:1050px) {
+  .lp-band {grid-template-columns:auto minmax(0,1fr)}
+  .lp-band > div:last-child:nth-child(3) {grid-column:2}
+}
+@media(max-width:760px) {
+  .site-header .brand img {height:55px}
+  .hero__title {font-size:clamp(48px,14vw,85px)}
+  .hero .flagship {top:7%;width:52%;left:23%}
+  .panel-portrait {width:105px}
+  .lp-band, .lp-band:has(> :last-child:nth-child(2)) {grid-template-columns:1fr}
+  .lp-band > div:last-child:nth-child(3) {grid-column:auto}
+  .article__cta .panel-portrait, .visit__cta .panel-portrait {float:none;margin:0 0 25px}
+  .archive .panel-portrait {width:90px}
+}
