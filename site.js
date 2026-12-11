@@ -51,3 +51,12 @@ if (story) {
   window.addEventListener('load', updateReadingProgress);
   updateReadingProgress();
 }
+
+const townMapMedia = window.matchMedia('(max-width: 760px)');
+function updateTownMapLink() {
+  document.querySelectorAll('.town-map__enlarge').forEach(link => {
+    link.href = '/assets/new-bedford-map-' + (townMapMedia.matches ? 'portrait' : 'landscape') + '.webp';
+  });
+}
+updateTownMapLink();
+townMapMedia.addEventListener('change', updateTownMapLink);
