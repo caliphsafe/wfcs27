@@ -36,7 +36,11 @@
 <noscript></noscript>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Trading Cards in New Bedford, MA", "url": "https://waterfrontcard.com/trading-cards", "description": "Explore Pokémon, sports cards, One Piece, sealed product, singles and supplies at Waterfront Card Shop."}</script>
-<link href="/styles.css" rel="stylesheet"/><script defer="" src="/site.js"></script></head>
+<link href="/styles.css" rel="stylesheet"/><script defer="" src="/site.js"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css"/>
+<link rel="stylesheet" href="/assets/geo-town.css"/>
+<script defer src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
+<script defer src="/assets/geo-town.js"></script>
+</head>
 <body class="home shop-page">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header" id="site-header">
@@ -235,18 +239,18 @@
 </div>
 </div>
 <div class="visit__side">
-<div class="visit__map">
-<a class="town-map" href="https://share.google/D7Ar0x3K3aiMVeNve" target="_blank" rel="noopener" aria-label="Open live directions to Waterfront Card Shop, 752 Purchase Street">
-<picture>
-<source media="(max-width: 760px)" srcset="/assets/new-bedford-map-portrait.webp" width="1024" height="1536"/>
-<img src="/assets/new-bedford-map-landscape.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Illustrated downtown New Bedford town map. Waterfront Card Shop is highlighted in gold at 752 Purchase Street, just north of Union Street. Nearby landmarks include Custom House Square, the New Bedford Art Museum, the Whaling Museum and the Zeiterion."/>
-</picture>
-</a>
-<div class="town-map__actions">
-<a class="town-map__enlarge" data-lightbox="" data-caption="Waterfront Card Shop · 752 Purchase St · Illustrated area guide" href="/assets/new-bedford-map-landscape.webp" aria-haspopup="dialog">Enlarge map</a>
-<a href="https://share.google/D7Ar0x3K3aiMVeNve" target="_blank" rel="noopener">Get directions →</a>
+<div class="visit__map geo-town">
+<div class="geo-town__stage">
+<div class="geo-town__map" aria-label="Interactive geographic map of downtown New Bedford"></div>
+<div class="geo-town__fallback"><strong>WATERFRONT CARD SHOP</strong><span>752 PURCHASE ST</span><a href="https://www.google.com/maps/dir/?api=1&amp;destination=41.6344639%2C-70.9257351&amp;destination_place_id=ChIJYe-jAYjj5IkRRiPzkeCkDPk" target="_blank" rel="noopener">Open live map and directions</a><span class="geo-town__status" role="status">Loading geographic map…</span></div>
+<div class="geo-town__compass" aria-hidden="true"><svg viewBox="0 0 40 48" width="32" height="38"><path d="M20 3 35 40 20 31 5 40Z" fill="#F5BE42" stroke="#0C1A2C" stroke-width="3"/><path d="M20 3V31L5 40Z" fill="#FFF0D3" stroke="#0C1A2C" stroke-width="2"/></svg><b>N</b></div>
 </div>
-<p class="town-map__note">Illustrated area guide. Open live directions for navigation.</p>
+<div class="geo-town__tools" aria-label="Map controls">
+<button type="button" data-geo="in" aria-label="Zoom in">+</button><button type="button" data-geo="out" aria-label="Zoom out">−</button><button type="button" data-geo="reset">Recenter</button><button type="button" data-geo="compare" aria-pressed="false">Compare</button><button type="button" data-geo="expand" aria-pressed="false">Enlarge</button>
+</div>
+<div class="geo-town__comparison" hidden><div><h4>Geographic reference</h4><div data-reference class="geo-town__pane"></div></div><div><h4>Harbor adventure style</h4><div data-styled class="geo-town__pane"></div></div><p>Same source, center, zoom and north orientation. Pan or zoom either map to compare.</p></div>
+<div class="town-map__actions"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=41.6344639%2C-70.9257351&amp;destination_place_id=ChIJYe-jAYjj5IkRRiPzkeCkDPk" target="_blank" rel="noopener">Google Maps</a><a href="https://maps.apple.com/?daddr=41.6344639,-70.9257351&amp;dirflg=w" target="_blank" rel="noopener">Apple Maps</a></div>
+<p class="town-map__note">Geographic map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. For turn-by-turn navigation, use live directions.</p>
 </div>
 <div class="visit__cta"><span class="panel-portrait marco" aria-hidden="true"></span>
 <h3>Selling a collection?</h3>
