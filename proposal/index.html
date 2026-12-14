@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0C1A2C">
+<title>Digital Growth Proposal | Waterfront Card Shop × 43DOU</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.proposal{--sheet:#fffaf0;--line:3px solid var(--ink)}
+.proposal .container{max-width:1160px}
+.proposal-top{background:var(--ink);color:var(--cream);border-bottom:5px solid var(--yellow);padding:12px 0}
+.proposal-top .container{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.proposal-top .brand img{height:65px;width:auto}
+.proposal-top .studio{font:26px/1 var(--display);letter-spacing:.08em}
+.proposal-top a.back{font-size:13px;font-weight:bold;color:var(--cream);text-underline-offset:4px}
+.p-hero{padding:clamp(45px,7vw,96px) 0;background:var(--blue);color:var(--cream);border-bottom:var(--line);position:relative;isolation:isolate}
+.p-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#ffffff30 1px,transparent 1.5px) 0 0/8px 8px,url('/assets/wave.svg') center/cover;opacity:.6}
+.p-hero-grid{display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:40px}
+.proposal h1{font-size:clamp(58px,8vw,114px);line-height:.91;margin:16px 0 24px;text-shadow:4px 5px var(--ink)}
+.proposal h1 span{color:var(--yellow);display:block}
+.p-hero p{font-size:clamp(17px,2vw,22px);max-width:640px}
+.p-logo{background:var(--yellow);border:4px solid var(--ink);border-radius:18px;box-shadow:9px 9px var(--ink);padding:24px;transform:rotate(3deg);max-width:320px;justify-self:center}
+.p-logo img{width:100%;max-height:260px;object-fit:contain}
+.p-nav{background:var(--yellow);border-bottom:var(--line)}
+.p-nav .container{display:flex;flex-wrap:wrap;gap:8px 26px;padding:13px 0}
+.p-nav a{font-weight:bold;text-decoration:none;font-size:14px}
+.p-nav a:hover{text-decoration:underline}
+.p-section{padding:clamp(40px,6vw,76px) 0;border-bottom:var(--line)}
+.p-section.alt{background:var(--sheet)}
+.p-section.dots{background:radial-gradient(#07565d19 1px,transparent 1.5px) 0 0/9px 9px,var(--paper)}
+.proposal h2{font-size:clamp(38px,5.5vw,68px);margin:10px 0 20px}
+.proposal h3{font-size:clamp(26px,3vw,36px);margin:0 0 12px}
+.p-intro{font-size:18px;max-width:790px}
+.p-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:26px 0}
+.p-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p-card{min-width:0;background:var(--sheet);border:var(--line);box-shadow:5px 5px var(--ink);padding:clamp(18px,2.8vw,30px);border-radius:10px}
+.p-card.gold{background:var(--yellow)}
+.p-card.navy{background:var(--ink);color:var(--cream);box-shadow:5px 5px var(--red)}
+.p-card.navy .p-amount{color:var(--yellow)}
+.p-card p:last-child,.p-card ul:last-child{margin-bottom:0}
+.p-kicker{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.p-amount{font:400 clamp(48px,5vw,75px)/1 var(--display);letter-spacing:.025em;margin:8px 0 10px}
+.p-amount small{font:700 14px/1.2 var(--body);letter-spacing:0}
+.p-card ul,.p-list{padding-left:20px;margin:14px 0;line-height:1.55}
+.p-card li,.p-list li{margin:7px 0}
+.p-table{width:100%;border-collapse:collapse;background:var(--sheet);border:var(--line);font-variant-numeric:tabular-nums}
+.p-table th,.p-table td{text-align:left;padding:14px 16px;border-bottom:1px solid #0c1a2c35;vertical-align:top}
+.p-table th:last-child,.p-table td:last-child{text-align:right;white-space:nowrap}
+.p-table thead{background:var(--ink);color:var(--cream)}
+.p-table .total{background:var(--yellow);font-weight:900;border-top:2px solid var(--ink)}
+.p-table .subtotal{font-weight:bold;background:#e5ede7}
+.p-note{font-size:14px;margin:18px 0 0}
+.p-bar{display:flex;height:50px;border:var(--line);border-radius:6px;overflow:hidden;margin:22px 0 10px;font-weight:bold}
+.p-bar span{display:grid;place-items:center}
+.p-bar span:first-child{background:var(--blue);color:white;width:40%}
+.p-bar span:last-child{background:var(--yellow);width:60%}
+.p-legend{display:flex;justify-content:space-between;gap:15px;font-size:14px;font-weight:700}
+.p-step{border-left:6px solid var(--red);padding-left:18px}
+.p-step .p-kicker{color:var(--blue)}
+.p-cta{background:var(--ink);color:var(--cream);padding:52px 0;border-top:5px solid var(--yellow)}
+.p-cta h2{color:var(--yellow)}
+.p-cta .btn{margin-top:12px}
+.p-footer{background:var(--ink);color:var(--cream);padding:20px 0;border-top:1px dashed var(--cyan);font-size:13px}
+.p-footer .container{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){.p-hero-grid,.p-grid,.p-grid.two{grid-template-columns:1fr}.p-hero-grid{gap:25px}.p-logo{max-width:175px;justify-self:start;padding:12px}.p-table th,.p-table td{padding:10px 9px;font-size:14px}.p-legend{font-size:12px}.proposal-top .brand img{height:49px}.proposal-top .studio{font-size:21px}.p-nav .container{gap:8px 16px}.p-card{box-shadow:4px 4px var(--ink)}}
+@media print{.proposal-top,.p-nav,.p-cta button,.back{display:none!important}.p-section,.p-hero,.p-cta{padding:24px 0}.p-hero-grid{grid-template-columns:1fr}.p-logo{display:none}.p-card,.p-table{break-inside:avoid;box-shadow:none}.p-grid{gap:12px}.p-hero,.p-cta,.p-card.navy{background:white!important;color:var(--ink)!important}.proposal h1,.p-cta h2,.p-card.navy .p-amount,.proposal h1 span{color:var(--ink)!important;text-shadow:none}.proposal h1{font-size:54px}.proposal h2{font-size:36px}.p-footer{color:var(--ink);background:white}}
+</style>
+</head>
+<body class="proposal">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="proposal-top"><div class="container">
+<a class="brand" href="/" aria-label="Waterfront Card Shop home"><img src="/assets/logo-420.webp" alt="" width="96" height="120"><span><span class="brand__name">Waterfront</span><span class="brand__sub">Card Shop</span></span></a>
+<span class="studio">43DOU / Creative Studio</span>
+<a class="back" href="/">View rebuilt website</a>
+</div></header>
+<main id="main">
+<section class="p-hero"><div class="container p-hero-grid">
+<div><span class="eyebrow">Prepared for Waterfront Card Shop</span><h1>Build the brand.<span>Grow the community.</span></h1><p>A complete digital growth partnership designed to make Waterfront the first place South Coast collectors think of when they want to buy, sell, trade or discover cards.</p><p style="font-size:14px;font-weight:700">December 2026 · Preferred friends &amp; family pricing</p></div>
+<div class="p-logo"><img src="/assets/logo-420.webp" alt="Waterfront Card Shop logo" width="420" height="525"></div>
+</div></section>
+<nav class="p-nav" aria-label="Proposal sections"><div class="container"><a href="#investment">Investment</a><a href="#website">Website</a><a href="#marketing">Marketing</a><a href="#advertising">Advertising</a><a href="#roadmap">90-day plan</a><a href="#terms">Terms</a></div></nav>
+<section class="p-section dots" id="investment"><div class="container">
+<span class="eyebrow">The partnership at a glance</span><h2>A stronger digital storefront</h2>
+<p class="p-intro">Waterfront is a physical card shop first. This proposal combines a distinctive new website with consistent editorial content, social visibility and targeted local advertising. The objective is to turn online discovery into real-world visits, conversations and trades, without adding a daily marketing workload for the shop.</p>
+<div class="p-grid">
+<article class="p-card"><div class="p-kicker">One-time implementation</div><div class="p-amount">$1,750</div><p>Complete website rebuild and marketing automation setup.</p></article>
+<article class="p-card navy"><div class="p-kicker">Monthly management</div><div class="p-amount">$400 <small>/ mo</small></div><p>Articles, organic social content, Meta ad management and reporting.</p></article>
+<article class="p-card gold"><div class="p-kicker">Direct advertising budget</div><div class="p-amount">$600 <small>/ mo</small></div><p>Paid directly to Meta using the shop's advertising account.</p></article>
+</div>
+<div class="p-bar" role="img" aria-label="40 percent management, 60 percent advertising"><span>40%</span><span>60%</span></div>
+<div class="p-legend"><span>$400 to 43DOU</span><span>$600 directly to advertising</span></div>
+<p class="p-note"><strong>Total monthly investment: $1,000.</strong> Advertising funds are separate from 43DOU's fee. There is no markup on the agreed ad budget.</p>
+</div></section>
+<section class="p-section alt" id="website"><div class="container">
+<span class="eyebrow">01 / One-time project</span><h2>Reimagining Waterfront online</h2>
+<p class="p-intro">A custom-designed experience inspired by the energy of trading card culture and New Bedford's waterfront identity, built to make it easy for collectors to learn about the shop and plan a visit.</p>
+<div class="p-grid two">
+<article class="p-card"><h3>Website rebuild</h3><div class="p-amount">$1,500</div><ul><li>Custom comic-inspired brand direction, typography, colors and visual components.</li><li>Dedicated homepage, trading card categories, sell and trade, supplies, about, blog and visit pages.</li><li>Waterfront Crew illustrations, animated card presentation and illustrated downtown location map.</li><li>Mobile and desktop layouts, accessible navigation, performance and link checks.</li><li>Migration of the ten most recent existing blog articles, subject to content rights.</li><li>Technical SEO, search-friendly page structure, metadata and sitemap; answer engine and generative engine optimization (AEO/GEO).</li><li>Deployment and launch verification on the agreed domain.</li></ul><a href="/" class="btn">Explore rebuilt website</a></article>
+<article class="p-card"><h3>Automation &amp; marketing setup</h3><div class="p-amount">$250</div><ul><li>Configure the scheduled content engine to research, write, validate and publish original articles.</li><li>Set up approved information sources, permitted authentic imagery and branded social graphic templates.</li><li>Connect authorized Facebook, Instagram and Threads accounts and scheduling workflows.</li><li>Configure Meta ad account access, campaign structure and reporting baseline.</li><li>Test publishing, error alerts, spending controls and content quality before activation.</li><li>Use GitHub and Vercel with secure API credentials; no additional database required.</li></ul><p class="p-note">The rebuilt website is available for review. Automation and paid campaign activation are proposed implementation work, subject to successful testing and account access.</p></article>
+</div>
+<table class="p-table"><thead><tr><th scope="col">One-time investment</th><th scope="col">Preferred rate</th></tr></thead><tbody><tr><td>Website rebuild</td><td>$1,500</td></tr><tr><td>Automation and marketing setup</td><td>$250</td></tr><tr class="total"><td>Total</td><td>$1,750</td></tr></tbody></table>
+</div></section>
+<section class="p-section dots" id="marketing"><div class="container">
+<span class="eyebrow">02 / Monthly services</span><h2>Stay visible between visits</h2>
+<p class="p-intro">The ongoing service is designed to create a steady rhythm of useful collector content and local promotion. Automated workflows handle routine writing, formatting and scheduling, while 43DOU maintains the system and oversees advertising decisions.</p>
+<div class="p-grid">
+<article class="p-card"><div class="p-kicker">Website &amp; editorial</div><h3>Collector news</h3><div class="p-amount">$100 <small>/ mo</small></div><ul><li>Target of 12 original articles each month across Pokémon, sports, One Piece and collector guides.</li><li>Daily monitoring of approved industry sources.</li><li>Fact checks, relevant source links and duplicate detection.</li><li>Authentic rights-cleared product and editorial images; no AI-generated article images.</li><li>Automatic publishing, SEO/AEO/GEO and sitemap updates.</li><li>Routine content-engine maintenance and error handling.</li></ul></article>
+<article class="p-card"><div class="p-kicker">Organic social</div><h3>Community content</h3><div class="p-amount">$150 <small>/ mo</small></div><ul><li>20 unique branded content pieces per month, including article highlights, tips, release news and shop updates.</li><li>Facebook, Instagram and Threads distribution, up to 60 individual publications when all three channels are appropriate.</li><li>Custom templates using real authorized images, platform-specific captions and relevant hashtags.</li><li>Automated scheduling and publishing with link checks.</li><li>Store-specific promotions based on information supplied by Waterfront.</li></ul></article>
+<article class="p-card"><div class="p-kicker">Paid media</div><h3>Local advertising</h3><div class="p-amount">$150 <small>/ mo</small></div><ul><li>Facebook and Instagram campaign management within the agreed $600 budget.</li><li>Local audience targeting and campaign creative using approved imagery.</li><li>Weekly review of spending, results and creative performance.</li><li>Adjustments to targeting, creative and budget allocation within the approved cap.</li><li>Monthly consolidated website, social and advertising report.</li></ul></article>
+</div>
+<table class="p-table"><thead><tr><th scope="col">Monthly service</th><th scope="col">Preferred rate</th></tr></thead><tbody><tr><td>Blog content and search optimization</td><td>$100</td></tr><tr><td>Organic social content and distribution</td><td>$150</td></tr><tr><td>Meta advertising management</td><td>$150</td></tr><tr class="subtotal"><td>43DOU monthly management</td><td>$400</td></tr><tr><td>Advertising budget (paid to Meta)</td><td>$600</td></tr><tr class="total"><td>Total monthly investment</td><td>$1,000</td></tr></tbody></table>
+<p class="p-note">Publishing volumes are targets after the system is validated. Stories that cannot be verified or illustrated with authorized imagery will be replaced with eligible topics or held rather than published inaccurately.</p>
+</div></section>
+<section class="p-section alt" id="advertising"><div class="container">
+<span class="eyebrow">03 / Paid media strategy</span><h2>Bring collectors through the door</h2>
+<p class="p-intro">Start with Facebook and Instagram ads serving New Bedford and nearby South Coast communities. With no online checkout in scope, the campaign will prioritize local reach and measurable actions that indicate interest in visiting the shop.</p>
+<div class="p-grid two">
+<article class="p-card"><h3>Starting allocation</h3><table class="p-table"><thead><tr><th scope="col">Campaign focus</th><th scope="col">Budget</th></tr></thead><tbody><tr><td>Local shop awareness</td><td>$240</td></tr><tr><td>New releases &amp; product interest</td><td>$180</td></tr><tr><td>Shop events &amp; promotions</td><td>$120</td></tr><tr><td>Testing or retargeting</td><td>$60</td></tr><tr class="total"><td>Monthly total</td><td>$600</td></tr></tbody></table><p class="p-note">Illustrative allocation, adjustable based on results. Retargeting only when audience size, platform policy and consent permit.</p></article>
+<article class="p-card"><h3>What success looks like</h3><ul><li>More local people discovering Waterfront and its product categories.</li><li>Website visits, direction clicks, contact actions and engaged social audiences.</li><li>Learn which collector interests and creatives produce the strongest responses.</li><li>Track ad spend, reach, clicks, cost per result and relevant website actions.</li><li>Where practical, use shop-reported inquiries or promotional codes to connect online activity with in-store visits.</li></ul><p class="p-note">Marketing performance is not guaranteed. In-store sales cannot be attributed precisely without the shop's cooperation and appropriate tracking.</p></article>
+</div>
+</div></section>
+<section class="p-section dots" id="roadmap"><div class="container">
+<span class="eyebrow">04 / First 90 days</span><h2>Launch. Learn. Improve.</h2>
+<div class="p-grid">
+<article class="p-card p-step"><div class="p-kicker">Month 1 / Foundation</div><h3>Get connected</h3><p>Finalize site review, launch and analytics. Connect social and advertising accounts, validate article and image workflows, establish reporting baselines and begin the local awareness campaign.</p></article>
+<article class="p-card p-step"><div class="p-kicker">Month 2 / Optimization</div><h3>Build momentum</h3><p>Maintain the editorial schedule, distribute branded posts, test campaign creative and refine audiences based on early results. Prioritize topics that produce meaningful engagement.</p></article>
+<article class="p-card p-step"><div class="p-kicker">Month 3 / Review</div><h3>Measure &amp; refine</h3><p>Compare results with the initial baseline, review traffic and advertising efficiency, discuss shop feedback and identify the strongest content and campaign opportunities for the next period.</p></article>
+</div>
+<h3>Investment over the first 90 days</h3>
+<table class="p-table"><thead><tr><th scope="col">Investment</th><th scope="col">Amount</th></tr></thead><tbody><tr><td>One-time website and setup</td><td>$1,750</td></tr><tr><td>3 months of management ($400/month)</td><td>$1,200</td></tr><tr><td>3 months of advertising ($600/month)</td><td>$1,800</td></tr><tr class="total"><td>Total first 90 days</td><td>$4,750</td></tr></tbody></table>
+<p class="p-note">Of the $4,750, $2,950 is payable to 43DOU and $1,800 is paid directly to Meta. If continued for 12 full months at the same rates, the total first-year investment is $13,750.</p>
+</div></section>
+<section class="p-section alt" id="terms"><div class="container">
+<span class="eyebrow">05 / Working together</span><h2>Clear expectations</h2>
+<div class="p-grid two">
+<article class="p-card"><h3>43DOU responsibilities</h3><ul><li>Deliver the agreed site scope and validate the publishing system before launch.</li><li>Maintain the scheduled editorial and social publishing workflows, monitor exceptions and correct verified errors.</li><li>Manage approved paid campaigns and provide a monthly report with recommended next steps.</li><li>Use authorized images and original editorial writing. Do not invent product inventory, prices, events or firsthand reviews.</li></ul></article>
+<article class="p-card"><h3>Waterfront responsibilities</h3><ul><li>Provide account authorization for the domain, analytics, social profiles and Meta advertising account as applicable.</li><li>Maintain a valid payment method for the $600 advertising budget.</li><li>Provide accurate shop updates, event details, inventory information and permission for shop-owned imagery when needed.</li><li>Review initial brand direction and notify 43DOU of changes to store information or promotions.</li></ul></article>
+<article class="p-card"><h3>Payment &amp; commitment</h3><ul><li>50% of implementation ($875) upon acceptance; remaining $875 at website launch.</li><li>Management billed monthly in advance, beginning when the marketing service is activated.</li><li>Proposed initial 90-day marketing commitment; review at the end of that period.</li><li>Preferred pricing to be reviewed after six months in light of actual workload and performance. Any changes require agreement before taking effect.</li></ul></article>
+<article class="p-card"><h3>Outside this scope</h3><ul><li>Online checkout, inventory integration and major new website features.</li><li>Original video production, professional photography, on-site content shoots and influencer fees.</li><li>DM and comment response, customer service and active community moderation.</li><li>Google Ads, additional ad platforms or management beyond the agreed budget.</li><li>Paid stock imagery, specialized subscriptions or other extraordinary third-party expenses unless separately approved.</li></ul></article>
+</div>
+<p class="p-note">Routine content automation software is included in the proposed management fee. Account ownership stays with Waterfront for its social profiles, ad account and domain. This proposal is for review and is not a signed agreement; final scope, launch date and terms will be confirmed together.</p>
+</div></section>
+<section class="p-cta"><div class="container"><span class="eyebrow">Next steps</span><h2>Let's grow Waterfront.</h2><p class="p-intro">Review the rebuilt website and this proposal with 43DOU, confirm the preferred package and arrange account access. Once the initial implementation is approved, the site and marketing systems can be finalized for launch.</p><a class="btn" href="/">Review the website</a> <button class="btn" type="button" onclick="window.print()">Print / save proposal</button></div></section>
+</main>
+<footer class="p-footer"><div class="container"><span>43DOU × Waterfront Card Shop</span><span>Prepared December 2026 · For client review</span></div></footer>
+</body>
+</html>
