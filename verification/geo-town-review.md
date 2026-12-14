@@ -1,0 +1,3 @@
+# Production map update
+
+Uses OpenFreeMap vector tiles from OpenStreetMap, with original procedural pixel textures clipped to actual building, water and park polygons. Both views use the same source. The shop coordinates and Place ID are supplied by the owner. A standard OpenStreetMap embedded reference is visible while the themed map loads or if WebGL/CDN requests fail. Five affected pages are updated. Actual storefront photo remains in the marker popup; a bespoke pixel-art storefront and offline dataset are not included. Full independent GIS overlay, browser/device validation and static exports have not been completed. Production release explicitly requested by owner.
