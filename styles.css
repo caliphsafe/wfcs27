@@ -300,3 +300,19 @@ body :is(h1,h2,h3,h4,h5,h6), .brand__name, .brand__sub, .footer__title,
 .town-map__note {padding:9px 16px;margin:0;font-size:12px;line-height:1.4;color:var(--ink)}
 @media(max-width:760px){.town-map img {aspect-ratio:2/3}.town-map__actions a {font-size:21px}}
 .town-map__actions a {padding-inline:.15em}
+
+/* Shared responsive touch and accessibility sweep. Keeps Waterfront's existing art direction. */
+:is(button,select,input,textarea,summary):focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(max-width:760px){
+  .site-header .bar{min-height:68px}
+  .site-header .brand img{max-height:55px;width:auto}
+  .burger{width:44px;height:44px;min-width:44px;min-height:44px;padding:10px}
+  .nav__cta{min-height:44px}
+  .menu-panel.open{max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain}
+  .menu-panel a{display:flex;align-items:center;min-height:48px}
+  .article__content :is(img,video,iframe){max-width:100%}
+  .town-map__actions{flex-wrap:wrap}
+}
+@media(max-width:390px){
+  .town-map__actions a{font-size:18px}
+}
