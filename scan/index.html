@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0C1A2C">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Card Comp Lab | Waterfront Card Shop Staff</title>
+  <meta name="description" content="Waterfront Card Shop staff-only graded card scanner and sold comp checker.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/scan/scan.css">
+  <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
+  <script defer src="/scan/scan.js"></script>
+</head>
+<body class="scan-page">
+  <a class="skip-link" href="#scan-main">Skip to content</a>
+  <header class="site-header"><div class="container bar">
+    <a class="brand" href="/" aria-label="Waterfront Card Shop home">
+      <img src="/assets/logo-420.webp" alt="" width="96" height="120">
+      <span><span class="brand__name">Waterfront</span><span class="brand__sub">Card Shop</span></span>
+    </a>
+    <div class="scan-nav"><span class="scan-staff-chip">STAFF TOOL</span><a href="/" class="scan-home">Storefront</a><button type="button" id="logout" class="scan-logout" hidden>Sign out</button></div>
+  </div></header>
+  <main id="scan-main">
+    <section class="scan-mast"><div class="container scan-mast__grid">
+      <div><div class="scan-kicker"><span class="scan-dot"></span> WATERFRONT CARD SHOP / THE COLLECTOR'S COUNTER</div>
+        <h1>THE CARD <span>COMP LAB.</span></h1>
+        <p>SCAN A SLAB. CHECK THE MARKET. MAKE THE CALL.</p>
+        <div class="scan-pills"><b>PSA</b><b>CGC</b><b>BGS</b><b>SGC</b><b>3 RECENT SALES</b></div>
+      </div>
+      <div class="scan-hero-card" aria-hidden="true"><div class="scan-hero-card__top">WATERFRONT / VERIFIED SALES</div><div class="scan-hero-card__art"><svg viewBox="0 0 240 135" role="presentation"><path d="M12 17V118 M24 17V118 M31 17V118 M43 17V118 M62 17V118 M72 17V118 M80 17V118 M100 17V118 M107 17V118 M121 17V118 M133 17V118 M145 17V118 M163 17V118 M174 17V118 M182 17V118 M197 17V118 M207 17V118 M225 17V118" stroke="currentColor" stroke-width="5"/></svg></div><strong>01 / 02 / 03</strong><small>SCAN + PRICE + COMPARE</small></div>
+    </div></section>
+    <div class="container scan-content">
+      <section id="gate" class="scan-gate scan-card" aria-label="Staff sign in">
+        <div class="scan-gate__graphic">W<span>F</span></div>
+        <div class="scan-kicker">AUTHORIZED ACCESS ONLY</div>
+        <h2>STAFF <span>CHECK-IN.</span></h2>
+        <p>This is a private tool for Waterfront Card Shop. Enter the staff password to open the scanner.</p>
+        <form id="login-form" autocomplete="off"><label for="password">ACCESS PASSWORD</label><div class="scan-password-row"><input id="password" type="password" placeholder="Enter staff password" required autocomplete="current-password"><button type="submit" class="scan-button">ENTER LAB <span aria-hidden="true">↗</span></button></div></form>
+        <div id="login-status" class="scan-message" role="status" aria-live="polite">Checking staff session…</div>
+      </section>
+
+      <div id="workspace" hidden>
+        <div class="scan-workspace-head"><div><span class="scan-kicker">PRIVATE STAFF DASHBOARD</span><h2>THE SCAN <span>STATION.</span></h2></div><span class="scan-only-tag">STAFF USE / NOT PUBLIC</span></div>
+        <div class="scan-layout">
+          <section class="scan-card scan-input-panel" aria-labelledby="input-heading">
+            <div class="scan-card__heading"><span class="scan-step">01</span><div><div class="scan-kicker">THE INPUT</div><h3 id="input-heading">Scan a card</h3></div></div>
+            <div class="scan-viewfinder" id="viewfinder"><video id="camera" autoplay muted playsinline aria-label="Camera barcode scanner"></video><div class="scan-viewfinder__idle" id="viewfinder-idle"><svg viewBox="0 0 200 88" aria-hidden="true"><path d="M8 5V80 M20 5V80 M29 5V80 M36 5V80 M51 5V80 M62 5V80 M78 5V80 M86 5V80 M99 5V80 M110 5V80 M123 5V80 M131 5V80 M142 5V80 M157 5V80 M166 5V80 M179 5V80 M192 5V80" stroke="currentColor" stroke-width="4"/></svg><span>LINE UP YOUR SLAB'S BARCODE</span></div><span id="camera-state" class="scan-cam-state">CAMERA OFF</span><div class="scan-reticle" aria-hidden="true"></div></div>
+            <div class="scan-action-row"><button id="scan-btn" type="button" class="scan-button"><span>START CAMERA</span></button><label class="scan-button scan-button--alt" for="photo">SCAN PHOTO</label><input type="file" id="photo" accept="image/*" hidden></div>
+            <div class="scan-or"><span>OR TYPE IN THE CERT</span></div>
+            <form id="lookup-form" autocomplete="off"><div class="scan-fields"><label>GRADING COMPANY<select id="grader"><option value="psa">PSA</option><option value="cgc">CGC</option><option value="bgs">BGS / BECKETT</option><option value="sgc">SGC</option></select></label><label>CERTIFICATION NUMBER<input id="cert" type="text" maxlength="24" placeholder="e.g. 108883373" spellcheck="false" required></label></div><button type="submit" class="scan-button scan-button--wide" id="lookup-button">GET CARD COMPS <span aria-hidden="true">→</span></button></form>
+            <p class="scan-sample">REFERENCE CARD: <button type="button" id="sample">PSA 108883373 / PALDEAN WOOPER</button></p>
+            <p id="status" role="status" aria-live="polite" class="scan-message">Ready to scan. Values are only shown when returned by the live data provider.</p>
+          </section>
+          <section class="scan-results" aria-label="Card comps">
+            <div class="scan-card scan-identity"><div class="scan-card__heading"><span class="scan-step scan-step--blue">02</span><div><div class="scan-kicker">THE MATCH</div><h3>Card identity</h3></div></div><strong id="card-title">YOUR NEXT BIG FIND</strong><p id="card-detail">Scan a card to see the matched title, grading company, grade, and certification number.</p><span id="match-state" class="scan-badge">AWAITING LOOKUP</span></div>
+            <div class="scan-metrics"><article class="scan-card scan-metric scan-metric--yellow"><div class="scan-kicker">CARD LADDER VALUE</div><strong id="cl-value">—</strong><p id="cl-note">Not yet retrieved</p></article><article class="scan-card scan-metric scan-metric--cyan"><div class="scan-kicker">AVERAGE COMP</div><strong id="avg-value">—</strong><p id="avg-note">Average of up to 3 sold comps</p></article></div>
+            <div class="scan-card scan-comps"><div class="scan-card__heading"><span class="scan-step">03</span><div><div class="scan-kicker">THE RECEIPTS</div><h3>Last 3 sold comps</h3></div></div><div id="comps"><div class="scan-comp"><b>01</b><span>FIRST COMP</span><strong>—</strong></div><div class="scan-comp"><b>02</b><span>SECOND COMP</span><strong>—</strong></div><div class="scan-comp"><b>03</b><span>THIRD COMP</span><strong>—</strong></div></div><p id="results-note" class="scan-results-note">Only recorded completed sales count. No invented prices, asking prices, or placeholders are included in the average.</p><div class="scan-action-row"><button id="copy" type="button" class="scan-button scan-button--alt" disabled>COPY REPORT</button><button id="csv" type="button" class="scan-button scan-button--alt" disabled>EXPORT CSV</button></div></div>
+          </section>
+        </div>
+        <div class="scan-disclaimer">PRIVATE VALUATION RESEARCH • THIRD-PARTY CARD LADDER DATA VIA COMPSNIPER • REVIEW THE ORIGINAL SALE LINKS BEFORE MAKING AN OFFER</div>
+      </div>
+    </div>
+  </main>
+  <footer class="scan-footer"><div class="container"><a href="/">WATERFRONT CARD SHOP</a><span>752 PURCHASE STREET • NEW BEDFORD, MA</span><span>COLLECTOR'S COUNTER / STAFF ONLY</span></div></footer>
+</body>
+</html>
