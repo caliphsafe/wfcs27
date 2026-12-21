@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-v9.js"></script>
+  <script defer src="/scan/scan-v10.js"></script>
 </head>
 <body class="scan-page">
   <a class="skip-link" href="#scan-main">Skip to content</a>
@@ -53,7 +53,9 @@
             <div id="process-steps" class="scan-process-steps">PHOTO RECEIVED • BARCODE • CERTIFICATE • SALES</div>
             <div id="process-actions" class="scan-process-actions" hidden>
               <button type="button" class="scan-button" id="process-retry-pricing" hidden>RETRY CARD LADDER</button><button type="button" class="scan-button" id="process-retry">RETRY LIVE SCAN</button><button type="button" class="scan-button scan-button--alt" id="process-manual">ENTER CERT MANUALLY</button>
-              <button type="button" class="scan-button scan-button--alt" id="process-close">CLOSE</button>
+              <a href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer" class="scan-button scan-button--alt">OPEN CARD LADDER ↗</a>
+<button type="button" class="scan-button scan-button--alt" id="process-copy-cert" disabled>COPY CERT</button>
+<button type="button" class="scan-button scan-button--alt" id="process-close">CLOSE</button>
             </div>
           </div>
         </section>
@@ -78,10 +80,21 @@
               <summary><span class="scan-manual-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span><span class="scan-manual-summary-label">Manual cert lookup<small>PSA • CGC • BGS • SGC</small></span><span class="scan-manual-chevron" aria-hidden="true"></span></summary>
               <div class="scan-manual-body"><div class="scan-or"><span>OR TYPE IN THE CERT</span></div>
             <form id="lookup-form" autocomplete="off"><div class="scan-fields"><label>GRADING COMPANY<select id="grader"><option value="psa">PSA</option><option value="cgc">CGC</option><option value="bgs">BGS / BECKETT</option><option value="sgc">SGC</option></select></label><label>CERTIFICATION NUMBER<input id="cert" type="text" maxlength="24" placeholder="e.g. 108883373" spellcheck="false" required></label></div><button type="submit" class="scan-button scan-button--wide" id="lookup-button">GET CARD COMPS <span aria-hidden="true">→</span></button></form>
-            <p class="scan-sample">REFERENCE CARD: <button type="button" id="sample">PSA 108883373 / PALDEAN WOOPER</button></p>
+            <p class="scan-sample">REFERENCE CARDS: <button type="button" id="sample">PSA 108883373 / PALDEAN WOOPER</button> <button type="button" id="sample-giratina">PSA 76348579 / GIRATINA V</button></p>
             </div>
             </details>
-            <p id="status" role="status" aria-live="polite" class="scan-message">Ready to scan. Values are only shown when returned by the live data provider.</p>
+            <div id="official-lookup" class="scan-official-lookup">
+ <div class="scan-official-head"><span class="scan-kicker">CARD LADDER ACCOUNT SEARCH</span><strong>LOOK UP THE CERT DIRECTLY</strong></div>
+ <p>If no valuation is returned, search your Card Ladder account directly using the certification number. Sign in on Card Ladder itself; staff credentials are never entered here.</p>
+ <div id="official-identified" class="scan-official-identified" hidden>DETECTED CERT <strong id="official-cert-label"></strong></div>
+ <div class="scan-official-actions">
+  <button type="button" class="scan-button scan-button--alt" id="copy-cert-official" disabled>COPY CERT</button>
+  <a class="scan-button" href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer">OPEN CARD LADDER ↗</a>
+  <button type="button" class="scan-button scan-button--alt" id="export-scan-record" disabled>EXPORT SCAN CSV</button>
+ </div>
+ <p class="scan-official-help">On Card Ladder Sales History, tap <b>#</b>, choose the grader and paste the cert. Card Ladder requires explicit authorization before an outside tool can collect its account data automatically.</p>
+</div>
+<p id="status" role="status" aria-live="polite" class="scan-message">Ready to scan. Values are only shown when returned by the live data provider.</p>
           </section>
           <section class="scan-results" id="scan-results" aria-label="Card comps" tabindex="-1"><div id="results-notice" class="scan-results-notice" hidden role="status" aria-live="polite"></div><div id="source-banner" class="scan-source-banner" hidden aria-live="polite"></div><button type="button" id="refresh-comps" class="scan-refresh" hidden>REFRESH LIVE COMPS <span aria-hidden="true">↻</span></button>
             <div class="scan-card scan-identity"><div class="scan-card__heading"><span class="scan-step scan-step--blue">02</span><div><div class="scan-kicker">THE MATCH</div><h3>Card identity</h3></div></div><strong id="card-title">YOUR NEXT BIG FIND</strong><p id="card-detail">Scan a card to see the matched title, grading company, grade, and certification number.</p><span id="match-state" class="scan-badge">AWAITING LOOKUP</span></div>
