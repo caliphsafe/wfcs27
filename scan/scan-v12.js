@@ -14,7 +14,6 @@ function cameraHint(body,kind=''){const n=el('camera-hint');n.textContent=body;n
 function signedIn(ok){gate.hidden=ok;workspace.hidden=!ok;logout.hidden=!ok;if(!ok){stopCamera();finishProcess()}}
 function updateOfficialLookup(){
  const v=cert.value.trim(),ok=/^[a-z0-9-]{5,24}$/i.test(v);
- if(ok)document.dispatchEvent(new CustomEvent('wfcs:scan',{detail:{grader:grader.value,cert:v}}));
  el('official-identified').hidden=!ok;
  el('official-cert-label').textContent=ok?grader.value.toUpperCase()+' #'+v:'';
  el('copy-cert-official').disabled=!ok;
@@ -410,6 +409,7 @@ async function present(data,{saved=false}={}){
 async function lookup({fromScan=false,refresh=false}={}){
  if(lookingUp)return false;
  const c=cert.value.trim();
+ if(/^[a-z0-9-]{5,24}$/i.test(c))document.dispatchEvent(new CustomEvent('wfcs:scan',{detail:{grader:grader.value,cert:c}}));
  updateOfficialLookup();
  if(!/^[a-z0-9-]{5,24}$/i.test(c)){
   processFailure('CHECK CERT NUMBER','Enter a valid certification number (5–24 letters, digits, or hyphens).');cert.focus();return false
@@ -447,7 +447,7 @@ async function lookup({fromScan=false,refresh=false}={}){
 
 el('lookup-form').addEventListener('submit',e=>{e.preventDefault();stopCamera();void lookup()});
 el('sample').addEventListener('click',()=>{grader.value='psa';cert.value='108883373';updateOfficialLookup();stopCamera();void lookup()});
-el('sample-giratina').addEventListener('click',()=>{grader.value='psa';cert.value='76348579';updateOfficialLookup();stopCamera();message(status,'PSA 76348579 loaded. Use the Card Ladder account search to verify Giratina V sales.','success')});
+el('sample-giratina').addEventListener('click',()=>{grader.value='psa';cert.value='76348579';updateOfficialLookup();stopCamera();document.dispatchEvent(new CustomEvent('wfcs:scan',{detail:{grader:'psa',cert:'76348579'}}));message(status,'PSA 76348579 loaded. Use the Card Ladder account search to verify Giratina V sales.','success')});
 el('refresh-comps').addEventListener('click',()=>{if(!latest)return;grader.value=String(latest.grader||'psa').toLowerCase();cert.value=latest.cert;stopCamera();void lookup({refresh:true})});
 
 function reportText(d){const lines=['WATERFRONT CARD SHOP / CARD COMP REPORT',d.card?.label||'Card not identified','Grade: '+(d.card?.grade||d.grader),'Cert: '+d.cert,'Card Ladder value: '+money(d.cardLadderValue)];for(let i=0;i<3;i++){const c=d.comps[i];lines.push('Comp '+(i+1)+': '+(c?money(c.price)+' | '+c.platform+' | '+date(c.date)+' | '+(c.url||'No sale URL'):'Unavailable'))}lines.push('Average of '+d.averageCount+' sale(s): '+money(d.averageComp),'Source: '+(d.source||'CompSniper reported sales'), 'Status: '+(d.dataStatus||'live'), 'Retrieved: '+d.retrievedAt);return lines.join('\n')}
