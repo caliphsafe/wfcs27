@@ -500,3 +500,19 @@
   .scan-page .scan-content.container{padding-inline:10px}
   .scan-page .scan-input-panel{padding-inline:12px}
 }
+
+/* Live source / fallback / saved result reliability indicators. */
+.scan-source-banner{
+ padding:13px 16px;border:2px solid var(--ink);border-left:6px solid var(--cyan);
+ background:#eef6fa;border-radius:9px;line-height:1.5;font-size:12px;font-weight:800;
+}
+.scan-source-banner[data-source=psa]{border-left-color:#c48b20;background:#fff4d6}
+.scan-source-banner[data-source=saved]{border-left-color:var(--red);background:#fff0e9}
+.scan-refresh{align-self:flex-start;min-height:44px;padding:9px 16px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:8px;cursor:pointer;font-weight:900;font-size:12px}
+.scan-refresh:disabled{opacity:.5;cursor:wait}
+@media(max-width:760px){
+ .scan-page .scan-source-banner{border-width:1px 1px 1px 5px;border-radius:12px;background:#eef6fa;font-size:12px;padding:12px}
+ .scan-page .scan-source-banner[data-source=psa]{background:#fff4d6}
+ .scan-page .scan-source-banner[data-source=saved]{background:#fff0e9}
+ .scan-page .scan-refresh{background:#fff;align-self:stretch;border:1px solid #abc5d0;min-height:49px;border-radius:12px}
+}

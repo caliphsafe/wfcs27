@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-v4.js"></script>
+  <script defer src="/scan/scan-v5.js"></script>
 </head>
 <body class="scan-page">
   <a class="skip-link" href="#scan-main">Skip to content</a>
@@ -83,7 +83,7 @@
             </details>
             <p id="status" role="status" aria-live="polite" class="scan-message">Ready to scan. Values are only shown when returned by the live data provider.</p>
           </section>
-          <section class="scan-results" id="scan-results" aria-label="Card comps" tabindex="-1"><div id="results-notice" class="scan-results-notice" hidden role="status" aria-live="polite"></div>
+          <section class="scan-results" id="scan-results" aria-label="Card comps" tabindex="-1"><div id="results-notice" class="scan-results-notice" hidden role="status" aria-live="polite"></div><div id="source-banner" class="scan-source-banner" hidden aria-live="polite"></div><button type="button" id="refresh-comps" class="scan-refresh" hidden>REFRESH LIVE COMPS <span aria-hidden="true">↻</span></button>
             <div class="scan-card scan-identity"><div class="scan-card__heading"><span class="scan-step scan-step--blue">02</span><div><div class="scan-kicker">THE MATCH</div><h3>Card identity</h3></div></div><strong id="card-title">YOUR NEXT BIG FIND</strong><p id="card-detail">Scan a card to see the matched title, grading company, grade, and certification number.</p><span id="match-state" class="scan-badge">AWAITING LOOKUP</span></div>
             <div class="scan-metrics"><article class="scan-card scan-metric scan-metric--yellow"><div class="scan-kicker">CARD LADDER VALUE</div><strong id="cl-value">—</strong><p id="cl-note">Not yet retrieved</p></article><article class="scan-card scan-metric scan-metric--cyan"><div class="scan-kicker">AVERAGE COMP</div><strong id="avg-value">—</strong><p id="avg-note">Average of up to 3 sold comps</p></article></div>
             <div class="scan-card scan-comps"><div class="scan-card__heading"><span class="scan-step">03</span><div><div class="scan-kicker">THE RECEIPTS</div><h3>Last 3 sold comps</h3></div></div><div id="comps"><div class="scan-comp"><b>01</b><span>FIRST COMP</span><strong>—</strong></div><div class="scan-comp"><b>02</b><span>SECOND COMP</span><strong>—</strong></div><div class="scan-comp"><b>03</b><span>THIRD COMP</span><strong>—</strong></div></div><p id="results-note" class="scan-results-note">Only recorded completed sales count. No invented prices, asking prices, or placeholders are included in the average.</p><div class="scan-action-row"><button id="copy" type="button" class="scan-button scan-button--alt" disabled>COPY REPORT</button><button id="csv" type="button" class="scan-button scan-button--alt" disabled>EXPORT CSV</button></div></div>
