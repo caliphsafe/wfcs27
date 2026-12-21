@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-v6.js"></script>
+  <script defer src="/scan/scan-v7.js"></script>
 </head>
 <body class="scan-page">
   <a class="skip-link" href="#scan-main">Skip to content</a>
@@ -52,7 +52,7 @@
             <div class="scan-process-track" aria-hidden="true"><div id="process-bar"></div></div>
             <div id="process-steps" class="scan-process-steps">PHOTO RECEIVED • BARCODE • CERTIFICATE • SALES</div>
             <div id="process-actions" class="scan-process-actions" hidden>
-              <button type="button" class="scan-button" id="process-retry">RETRY LIVE SCAN</button><button type="button" class="scan-button scan-button--alt" id="process-manual">ENTER CERT MANUALLY</button>
+              <button type="button" class="scan-button" id="process-retry-pricing" hidden>RETRY CARD LADDER</button><button type="button" class="scan-button" id="process-retry">RETRY LIVE SCAN</button><button type="button" class="scan-button scan-button--alt" id="process-manual">ENTER CERT MANUALLY</button>
               <button type="button" class="scan-button scan-button--alt" id="process-close">CLOSE</button>
             </div>
           </div>
