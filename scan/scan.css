@@ -232,3 +232,23 @@
  .scan-process-actions .scan-button{flex:auto;min-height:50px}
 }
 @media(prefers-reduced-motion:reduce){.scan-viewfinder.active .scan-reticle{animation:none}}
+
+/* v3: explicit tap-to-capture rather than silent continuous scanning. */
+.scan-action-row--camera{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:stretch}
+.scan-action-row--camera .scan-button{width:100%;min-width:0;min-height:64px;white-space:normal;text-align:center;letter-spacing:.04em}
+.scan-action-row--camera .scan-button--capture{background:var(--yellow);font-size:20px;box-shadow:4px 5px 0 var(--ink)}
+.scan-action-row--camera .scan-button--capture:not(:disabled){animation:ready-scan-glow 2s ease-in-out infinite}
+.scan-action-row--camera .scan-button--capture:disabled{opacity:.52;cursor:not-allowed;background:#bfc3c3;box-shadow:2px 2px 0 var(--ink)}
+.scan-capture-instruction{margin:14px 0 0;padding:0 3px;font-size:12px;font-weight:700;color:var(--ink);line-height:1.5}
+.scan-capture-instruction strong{color:var(--blue)}
+.scan-viewfinder.active video{object-fit:contain;background:#0b1929}
+.scan-viewfinder.active .scan-reticle{border-width:3px}
+.scan-viewfinder.active .scan-cam-state{background:#b7f0d8}
+@keyframes ready-scan-glow{50%{box-shadow:4px 5px 0 var(--ink),0 0 0 5px #f5be4266}}
+@media(max-width:700px){.scan-action-row--camera{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex-direction:row}
+.scan-action-row--camera .scan-button{font-size:12px;min-height:64px;padding:11px 8px}
+.scan-action-row--camera .scan-button--capture{font-size:16px;padding:10px 6px;gap:6px}
+.scan-action-row--camera .scan-button--capture svg{width:18px;min-width:18px}
+.scan-capture-instruction{font-size:11px}}
+@media(max-width:355px){.scan-action-row--camera{grid-template-columns:1fr}.scan-action-row--camera .scan-button{min-height:54px}}
+@media(prefers-reduced-motion:reduce){.scan-action-row--camera .scan-button--capture:not(:disabled){animation:none}}

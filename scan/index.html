@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-v2.js"></script>
+  <script defer src="/scan/scan-v3.js"></script>
 </head>
 <body class="scan-page">
   <a class="skip-link" href="#scan-main">Skip to content</a>
@@ -51,7 +51,7 @@
             <div class="scan-process-track" aria-hidden="true"><div id="process-bar"></div></div>
             <div id="process-steps" class="scan-process-steps">PHOTO RECEIVED • BARCODE • CERTIFICATE • SALES</div>
             <div id="process-actions" class="scan-process-actions" hidden>
-              <button type="button" class="scan-button" id="process-manual">ENTER CERT MANUALLY</button>
+              <button type="button" class="scan-button" id="process-retry">RETRY LIVE SCAN</button><button type="button" class="scan-button scan-button--alt" id="process-manual">ENTER CERT MANUALLY</button>
               <button type="button" class="scan-button scan-button--alt" id="process-close">CLOSE</button>
             </div>
           </div>
@@ -62,7 +62,14 @@
             <div class="scan-card__heading"><span class="scan-step">01</span><div><div class="scan-kicker">THE INPUT</div><h3 id="input-heading">Scan a card</h3></div></div>
             <div class="scan-viewfinder" id="viewfinder"><video id="camera" autoplay muted playsinline aria-label="Camera barcode scanner"></video><div class="scan-viewfinder__idle" id="viewfinder-idle"><svg viewBox="0 0 200 88" aria-hidden="true"><path d="M8 5V80 M20 5V80 M29 5V80 M36 5V80 M51 5V80 M62 5V80 M78 5V80 M86 5V80 M99 5V80 M110 5V80 M123 5V80 M131 5V80 M142 5V80 M157 5V80 M166 5V80 M179 5V80 M192 5V80" stroke="currentColor" stroke-width="4"/></svg><span>LINE UP YOUR SLAB'S BARCODE</span></div><span id="camera-state" class="scan-cam-state">CAMERA OFF</span><div class="scan-reticle" aria-hidden="true"></div></div>
             <div class="scan-camera-hint" role="status" aria-live="polite" id="camera-hint">Camera off. Start the camera, take a photo, or upload a picture of the PSA label.</div>
-            <div class="scan-action-row scan-action-row--camera"><button id="scan-btn" type="button" class="scan-button"><span>START LIVE SCAN</span></button></div>
+            <div class="scan-action-row scan-action-row--camera">
+   <button id="scan-btn" type="button" class="scan-button scan-button--alt"><span>OPEN CAMERA</span></button>
+   <button id="scan-now-btn" type="button" class="scan-button scan-button--capture" disabled aria-describedby="camera-hint">
+     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 8V5a2 2 0 0 1 2-2h3M15 3h3a2 2 0 0 1 2 2v3M20 16v3a2 2 0 0 1-2 2h-3M9 21H6a2 2 0 0 1-2-2v-3"/><path d="M5 12h14"/></svg>
+     SCAN NOW
+   </button>
+ </div>
+ <p class="scan-capture-instruction">1. Open camera. &nbsp;2. Center the barcode. &nbsp;3. Tap <strong>SCAN NOW</strong>.</p>
             <div class="scan-photo-actions"><label class="scan-button scan-button--alt" for="capture">TAKE A PHOTO</label><input id="capture" type="file" accept="image/*" capture="environment" hidden><label class="scan-button scan-button--alt" for="photo">UPLOAD CARD PHOTO</label><input type="file" id="photo" accept="image/*" hidden></div>
             <div id="upload-received" class="scan-upload-received" hidden><img id="upload-thumb" alt="Preview of selected graded card photo"><div><b id="upload-filename">Image selected</b><span id="upload-hint">PHOTO RECEIVED</span><small>Photo stays on this device and is checked for its barcode or PSA certificate number.</small></div></div>
             <div class="scan-or"><span>OR TYPE IN THE CERT</span></div>
