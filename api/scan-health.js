@@ -14,7 +14,7 @@ module.exports=async function(req,res){
  if(req.method!=='GET')return S.send(res,405,{error:'Method not allowed'});
  const key=process.env.COMPSNIPER_API_KEY;
  if(!key)return S.send(res,503,{configured:false,error:'Pricing key not configured'});
- const [usage,requests,pricing]=await Promise.all([get('/account/usage',key),get('/account/requests',key),req.query?.probe==='1'?get('/cardladder/cert?cert=108883373&grader=psa',key):Promise.resolve(null)]);
+ const [usage,requests,pricing,psa]=await Promise.all([get('/account/usage',key),get('/account/requests',key),req.query?.probe==='1'?get('/cardladder/cert?cert=108883373&grader=psa',key):Promise.resolve(null),req.query?.probe==='1'?get('/psa/cert?cert=108883373&count=5',key):Promise.resolve(null)]);
  const u=usage.body||{};
  const rt=requests.body||{};
  const items=Array.isArray(rt.requests)?rt.requests:Array.isArray(rt.items)?rt.items:[];
@@ -27,5 +27,5 @@ module.exports=async function(req,res){
   const v={};for(const name of known)if(['string','number','boolean'].includes(typeof u[k][name]))v[name]=u[k][name];
   if(Object.keys(v).length)usageSummary[k]=v;
  }
- return S.send(res,200,{configured:true,provider:{usageStatus:usage.status,usageCode:typeof u.code==='string'?u.code:null,usageSummary,requestHistoryStatus:requests.status,recentFailures:safeFailures,probe:pricing?{status:pricing.status,code:typeof pricing.body.code==='string'?pricing.body.code:null,retryAfter:pricing.body.retry_after||null,message:typeof pricing.body.error==='string'?pricing.body.error.slice(0,160):null,hasSales:Array.isArray(pricing.body.sales)}:null},checkedAt:new Date().toISOString()});
+ return S.send(res,200,{configured:true,provider:{usageStatus:usage.status,usageCode:typeof u.code==='string'?u.code:null,usageSummary,requestHistoryStatus:requests.status,recentFailures:safeFailures,probe:pricing?{status:pricing.status,code:typeof pricing.body.code==='string'?pricing.body.code:null,retryAfter:pricing.body.retry_after||null,message:typeof pricing.body.error==='string'?pricing.body.error.slice(0,160):null,hasSales:Array.isArray(pricing.body.sales)}:null,psaProbe:psa?{status:psa.status,code:typeof psa.body.code==='string'?psa.body.code:null,hasSales:Array.isArray(psa.body.items),numberOfSales:Array.isArray(psa.body.items)?psa.body.items.length:null,hasCard:!!psa.body.card}:null},checkedAt:new Date().toISOString()});
 };
