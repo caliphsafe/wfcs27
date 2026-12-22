@@ -4,7 +4,7 @@
 2. Extract the ZIP to a permanent folder on your computer.
 3. Open chrome://extensions in desktop Chrome, enable Developer mode, and select Load unpacked.
 4. Select the extracted folder containing manifest.json. Keep this folder on your computer.
-5. Open https://waterfrontcard.com/scan and sign in to the staff scanner. Reload if already open.
+5. Open https://wfcs27.vercel.app/scan and sign in to the staff scanner. Reload if already open.
 6. Click Connect Card Ladder. Sign in normally on the official Card Ladder tab with your authorized Pro account. Complete any verification on Card Ladder. Return to the scanner.
 7. Enter a certification number or scan a card. Click Get Card Comps for manual entry. The extension opens the official sales history, runs a certificate search, verifies same-grade records, and returns to the scanner. A failed verification or unrecognized layout never produces invented pricing.
 8. The owner must connect the Google Sheet receiver once using [the setup guide](../scripts/GOOGLE-SHEETS.md).
