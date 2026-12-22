@@ -245,7 +245,18 @@ export async function readCardLadder({cert,grader}){
   if(!confirmedProfile)return failure('cert_match','Card Ladder did not display a new certificate-derived profile with an explicit Grade and the requested Grader. No prices were imported.');
   if(confirmedProfile.legacy&&!exact)return failure('same_grade','Card Ladder did not display an exact-grade filter or confirm its grade-only checkbox. No prices were imported.');
 
-  const money=s=>{const m=String(s).match(/(?:US\s*)?\$\s*([0-9][\d,]*(?:\.\d{1,2})?)(?!\d)/);return m?Number(m[1].replace(/,/g,'')):null};
+  // Card Ladder can abbreviate large displayed prices (e.g. $917.39k).
+  // Expand K/M into dollars, preserving the displayed precision. Never
+  // silently treat an abbreviated price as the unscaled decimal amount.
+  const displayedMoney=(digits,unit)=>{
+   const multiplier=({k:1000,m:1000000})[String(unit||'').toLowerCase()]||1;
+   const amount=Math.round(Number(digits.replace(/,/g,''))*multiplier*100)/100;
+   return Number.isFinite(amount)&&amount>0&&amount<1e9?amount:null;
+  };
+  const money=s=>{
+   const m=String(s).match(/(?:US\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,6})?)(?:\s*([km]))?(?![\d.,a-z])/i);
+   return m?displayedMoney(m[1],m[2]):null;
+  };
   const date=s=>{const m=String(s).match(/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/i);if(!m)return null;const d=new Date(m[0]);return isNaN(d)?null:d.toISOString().slice(0,10)};
   const gradeMatch=s=>normalize(s).match(new RegExp('\\b'+(grader==='BGS'?'(?:BGS|Beckett)':grader)+'\\s*(?:[A-Z -]{0,25}\\s)?(10|[1-9](?:\\.5)?)\\b','i'));
   const collect=()=>{
@@ -312,7 +323,10 @@ export async function readCardLadder({cert,grader}){
    }
    return normalize(pieces.join(' '));
   }
-  const exactValue=t=>/^(?:(?:card ladder value|cl value)\s*:?\s*)?(?:US\s*)?\$\s*[0-9][\d,]*(?:\.\d{1,2})?\s*\??$/i.test(t)?money(t):null;
+  const exactValue=t=>{
+   const m=t.match(/^(?:(?:card ladder value|cl value)\s*:?\s*)?(?:US\s*)?\$\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,6})?)\s*([km])?\s*\??$/i);
+   return m?displayedMoney(m[1],m[2]):null;
+  };
   function cardLadderValue(){
    const values=[];
    // Conventional layouts with an explicit visible text label.

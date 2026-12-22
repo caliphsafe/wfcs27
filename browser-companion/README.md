@@ -16,3 +16,5 @@ The existing Google Sheet needs the [updated Apps Script](../scripts/GOOGLE-SHEE
 
 ## Updating an installed companion
 Download the current ZIP from https://wfcs27.vercel.app/scan/downloads/waterfront-card-companion.zip. Extract it and replace the contents of the original unpacked extension folder (the folder containing manifest.json). Open chrome://extensions, click Reload on Waterfront Card Shop Companion, and refresh the scanner. The scanner displays the installed version. Version 1.1.1 recognizes the actual CL Value wordmark in both themes and waits for a fresh Sales History navigation for every scanner or spreadsheet lookup. It retries a transient result-verification failure once. No Apps Script change is needed if version 1.1.0 spreadsheet lookups are already configured.
+
+Version 1.1.2 also expands displayed K/M prices into numeric dollars (for example, $917.39k becomes 917390). Abbreviated values preserve the precision displayed by Card Ladder. No spreadsheet setup changes are needed.

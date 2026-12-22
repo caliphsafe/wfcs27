@@ -4,6 +4,7 @@ const R=require('../lib/companion-result.cjs');const S=require('../lib/scan-secu
 const result={ok:true,cert:'00123456',grader:'PSA',sameGrade:true,card:{label:'2024 Test card PSA 10',grade:'PSA 10'},profileUrl:'https://app.cardladder.com/sales-history',cardLadderValue:105,comps:[{price:120,date:'2026-11-03',grade:'PSA 10'},{price:100,date:'2026-11-02',grade:'PSA 10'},{price:80,date:'2026-11-01',grade:'PSA 10'}]};
 const body={cert:result.cert,grader:'PSA',action:'result',result};
 test('normalizes browser result and calculates the average',()=>{const d=R.normalize(body);assert.equal(d.averageComp,100);assert.equal(d.cert,'00123456');assert.equal(d.completeness,'complete');assert.equal(d.source,R.SOURCE)});
+test('large expanded Card Ladder values remain numeric and complete',()=>{const d=R.normalize({...body,result:{...result,cardLadderValue:917390}});assert.equal(d.cardLadderValue,917390);assert.equal(d.completeness,'complete')});
 test('rejects uncertified matches and mixed grade, future or invalid dates',()=>{for(const r of [{...result,sameGrade:false},{...result,cert:'00999999'},{...result,comps:[{...result.comps[0],grade:'PSA 9'}]},{...result,comps:[{...result.comps[0],date:'2026-02-30'}]}])assert.throws(()=>R.normalize({...body,result:r}))});
 test('missing Card Ladder value remains blank',()=>{const d=R.normalize({...body,result:{...result,cardLadderValue:null}});assert.equal(d.cardLadderValue,null);assert.equal(d.completeness,'partial')});
 test('sheet webhook allowlists the official Google execution endpoint',()=>{const {webhook}=require('../lib/sheet-receiver.cjs');process.env.WFCS_SHEET_WEBHOOK_URL='https://evil.example/macros/s/123/exec';assert.equal(webhook(),null);process.env.WFCS_SHEET_WEBHOOK_URL='https://script.google.com/macros/s/test_123/exec';assert.ok(webhook());delete process.env.WFCS_SHEET_WEBHOOK_URL});
@@ -45,6 +46,18 @@ test('browser reads rendered exact-grade sale rows and refuses mixed grades',asy
  const logoSvg=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80.388 13.467"><path d="M12.978-12.636,8.5 L10 10"/><path d="M6.607,13.147 L5 5"/></svg>');
  const imageValue=customModal.replace('<div>CL Value $105</div>',`<div><img width="80" height="14" class="dark-only" src="data:image/svg+xml,${logoSvg}"><img width="80" height="14" class="light-only" style="display:none" src="data:image/svg+xml,${logoSvg}"><strong>$105.25</strong><i class="material-icons">help_outline</i></div>`);
  await page.setContent(imageValue);const imageResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(imageResult.ok,true,JSON.stringify(imageResult));assert.equal(imageResult.cardLadderValue,105.25);assert.deepEqual(imageResult.comps.map(c=>c.price),[120,100,80]);
+ // Large values may be formatted in thousands or millions. Both the
+ // wordmark and text label layouts must expand the displayed number.
+ for(const [display,amount] of [['$917.39k',917390],['$1.25M',1250000],['$2,600.00',2600],['$917.39 K',917390]]){
+  await page.setContent(imageValue.replace('$105.25',()=>display));
+  const large=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});
+  assert.equal(large.ok,true,JSON.stringify(large));assert.equal(large.cardLadderValue,amount,display);
+  assert.deepEqual(large.comps.map(c=>c.price),[120,100,80]);
+ }
+ await page.setContent(observedResults.replace('CL Value $105','CL Value $1.25m').replace('>$120</strong>','>$1.2M</strong>'));
+ const million=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});
+ assert.equal(million.ok,true,JSON.stringify(million));assert.equal(million.cardLadderValue,1250000);
+ assert.equal(million.comps[0].price,1200000);
  const reordered=imageValue.replace('Grade: 10, Grader: PSA, Profile: 2024 Test card (Pop 123)','Profile: 2024 Test card (Pop 123), Grader: PSA, Grade: 10');
  await page.setContent(reordered);const reorderResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(reorderResult.ok,true,JSON.stringify(reorderResult));assert.equal(reorderResult.card.label,'2024 Test card');assert.equal(reorderResult.cardLadderValue,105.25);
  // Some profile summaries render separately from the explicit grade and
