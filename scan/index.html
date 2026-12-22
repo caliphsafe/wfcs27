@@ -11,8 +11,9 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-v12.js"></script>
-  <script defer src="/scan/scan-worksheet.js"></script>
+  <script defer src="/scan/scan-v12.js?v=13"></script>
+  <script defer src="/scan/scan-worksheet.js?v=13"></script>
+  <script defer src="/scan/scan-sheet.js"></script>
 </head>
 <body class="scan-page">
   <a class="skip-link" href="#scan-main">Skip to content</a>
@@ -93,11 +94,11 @@
   <a class="scan-button" href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer">OPEN CARD LADDER ↗</a>
   <button type="button" class="scan-button scan-button--alt" id="export-scan-record" disabled>EXPORT SCAN CSV</button>
  </div>
- <p class="scan-official-help">On Card Ladder Sales History, tap <b>#</b>, choose the grader and paste the cert. Card Ladder requires explicit authorization before an outside tool can collect its account data automatically.</p>
+ <p class="scan-official-help">On Card Ladder Sales History, tap <b>#</b>, choose the grader and paste the cert. The direct lookup uses the authorized Card Ladder Pro account. If no verified match is available, no other prices will be shown.</p>
 </div>
 <section id="scan-ledger" class="scan-card scan-ledger" aria-labelledby="scan-ledger-title">
   <div class="scan-kicker">STAFF SCAN WORKSHEET</div><h3 id="scan-ledger-title">SAVE YOUR SCANS</h3>
-  <p class="scan-ledger-intro">Every scan is saved in this browser. Verify prices inside your Card Ladder account, enter the numbers, and export all saved scans as a single spreadsheet. Card Ladder login stays on their website.</p>
+  <p class="scan-ledger-intro">Every scan is saved in this browser. Verified Card Ladder results populate the worksheet; you can review them and export your saved scans.</p>
   <p id="ledger-selected" class="scan-ledger-selected" role="status">Scan or enter a cert to start a worksheet row.</p>
   <a id="ledger-open-card" href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer" class="scan-button scan-button--alt scan-ledger-link">OPEN CARD LADDER ↗</a>
   <form id="ledger-form" autocomplete="off">
@@ -114,6 +115,9 @@
       <button type="button" id="ledger-export" class="scan-button scan-button--alt">EXPORT ALL SCANS CSV</button>
     </div>
   </form>
+  <div class="scan-ledger-controls"><button type="button" class="scan-button scan-button--alt" id="sheet-connect">CONNECT PRIVATE GOOGLE SHEET</button></div>
+  <div id="sheet-pairing" hidden><p>Copy the private key into the client’s Google Sheet during the one-time setup. Keep the key private.</p><div class="scan-password-row"><input id="sheet-key" type="password" readonly aria-label="Private sheet key" autocomplete="off"><button type="button" class="scan-button" id="sheet-copy">COPY KEY</button></div><p><a href="https://github.com/caliphsafe/wfcs27/blob/main/scripts/GOOGLE-SHEETS.md" target="_blank" rel="noopener noreferrer">Google Sheet setup guide</a></p></div>
+  <p id="sheet-status" role="status" class="scan-ledger-message"></p>
   <p id="ledger-message" class="scan-ledger-message" role="status"></p>
   <div id="ledger-entries" class="scan-ledger-entries"></div>
 </section>
@@ -126,7 +130,7 @@
             <a href="#input-heading" class="scan-rescan-link"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 5.5"/><path d="M4 4v7h7"/></svg> SCAN ANOTHER CARD</a>
           </section>
         </div>
-        <div class="scan-disclaimer">CARD LADDER DATA ONLY • COMP SNIPER THIRD-PARTY ACCESS • SAVED PRICES ARE NOT LIVE • VERIFY SALES BEFORE QUOTING</div>
+        <div class="scan-disclaimer">CARD LADDER DATA ONLY • DIRECT CARD LADDER PRO ACCESS • SAVED PRICES ARE NOT LIVE • VERIFY SALES BEFORE QUOTING</div>
       </div>
     </div>
   </main>

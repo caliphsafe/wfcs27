@@ -24,5 +24,16 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/scan-lookup.js": {
+      "maxDuration": 180,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+    },
+    "api/sheet-lookup.js": {
+      "maxDuration": 180,
+      "includeFiles": "node_modules/@sparticuz/chromium/bin/**"
+    }
+  }
 }
+

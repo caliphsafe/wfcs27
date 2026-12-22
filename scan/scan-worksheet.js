@@ -43,14 +43,14 @@
  function csv(v){const s=String(v??'');return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replaceAll('"','""')+'"'}
  document.addEventListener('wfcs:scan',e=>{if(e.detail)record(e.detail.grader,e.detail.cert)});
  document.addEventListener('wfcs:cardladder-comps',e=>{
-  const d=e.detail;if(!d||d.valueSource!=='cardladder'||d.isFallback)return;
+  const d=e.detail;if(!d||d.valueSource!=='cardladder'||d.isFallback||d.source!=='Card Ladder Pro (direct)')return;
   record(d.grader,d.cert,d.card?.label);
   const rows=read(),key=String(d.grader).toLowerCase()+':'+String(d.cert).toUpperCase(),row=rows.find(x=>x.key===key);
   if(!row||row.source==='Manual review from Card Ladder')return;
   row.clValue=typeof d.cardLadderValue==='number'?d.cardLadderValue:null;
   row.comps=[0,1,2].map(i=>typeof d.comps?.[i]?.price==='number'?d.comps[i].price:null);
   row.avg=typeof d.averageComp==='number'?d.averageComp:null;
-  row.source='Card Ladder via CompSniper (third party)';row.reviewedAt=d.retrievedAt||new Date().toISOString();
+  row.source=d.source;row.reviewedAt=d.retrievedAt||new Date().toISOString();
   save(rows);choose(key);rowsRender();
  });
  id('ledger-form').addEventListener('input',average);
@@ -72,3 +72,4 @@
  });
  rowsRender();
 })();
+

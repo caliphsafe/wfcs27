@@ -326,9 +326,9 @@ for(const input of [photoInput,captureInput]){
 }
 
 const text=(tag,value,className)=>{const n=document.createElement(tag);n.textContent=value;if(className)n.className=className;return n};
-const CACHE_PREFIX='wfcs-cardladder-only-v2:',CACHE_FRESH=15*60*1000,CACHE_STALE=7*24*60*60*1000;
+const CACHE_PREFIX='wfcs-cardladder-direct-v1:',CACHE_FRESH=15*60*1000,CACHE_STALE=7*24*60*60*1000;
 function cacheKey(grade,code){return CACHE_PREFIX+String(grade).toLowerCase()+':'+String(code).toUpperCase()}
-function verifiedCardLadder(data){return Boolean(data&&data.valueSource==='cardladder'&&data.isFallback!==true&&String(data.source||'').toLowerCase().includes('card ladder'))}
+function verifiedCardLadder(data){return Boolean(data&&data.valueSource==='cardladder'&&data.isFallback!==true&&data.source==='Card Ladder Pro (direct)')}
 function clearPricingPanel(){
  latest=null;
  el('source-banner').hidden=true;el('refresh-comps').hidden=true;
@@ -356,7 +356,7 @@ function showSource(data){
  const retrieved=data.cache?.savedAt||data.retrievedAt;
  if(saved)banner.textContent='SAVED CARD LADDER RESULTS • Retrieved '+date(retrieved)+'. Not live. Refresh before quoting a price.';
  else if(data.dataStatus==='cached')banner.textContent='CARD LADDER • Recently saved Card Ladder sale records. Tap Refresh Live Comps for an updated lookup.';
- else banner.textContent='CARD LADDER VERIFIED SOURCE • Values and sale records come from Card Ladder via CompSniper. Marketplaces shown are the original sale venues.';
+ else banner.textContent='CARD LADDER VERIFIED SOURCE • Values and sale records come from Card Ladder Pro directly. Marketplaces shown are the original sale venues.';
 }
 function render(data){
  latest=data;
@@ -383,7 +383,7 @@ function render(data){
   row.append(middle,text('strong',s?money(s.price):'—'));list.append(row);
  }
  const saved=data.dataStatus==='saved'||data.cache?.stale===true;
- el('results-note').textContent='Source: Card Ladder recorded sales via CompSniper. '+
+ el('results-note').textContent='Source: Card Ladder Pro recorded sales directly. '+
    'Marketplaces (including eBay when listed) indicate where Card Ladder says each sale happened, not a separate eBay search. '+
    'Average uses up to three completed Card Ladder records. '+
    (saved?'These are previously saved records, not live prices. ':'')+
@@ -450,7 +450,7 @@ el('sample').addEventListener('click',()=>{grader.value='psa';cert.value='108883
 el('sample-giratina').addEventListener('click',()=>{grader.value='psa';cert.value='76348579';updateOfficialLookup();stopCamera();document.dispatchEvent(new CustomEvent('wfcs:scan',{detail:{grader:'psa',cert:'76348579'}}));message(status,'PSA 76348579 loaded. Use the Card Ladder account search to verify Giratina V sales.','success')});
 el('refresh-comps').addEventListener('click',()=>{if(!latest)return;grader.value=String(latest.grader||'psa').toLowerCase();cert.value=latest.cert;stopCamera();void lookup({refresh:true})});
 
-function reportText(d){const lines=['WATERFRONT CARD SHOP / CARD COMP REPORT',d.card?.label||'Card not identified','Grade: '+(d.card?.grade||d.grader),'Cert: '+d.cert,'Card Ladder value: '+money(d.cardLadderValue)];for(let i=0;i<3;i++){const c=d.comps[i];lines.push('Comp '+(i+1)+': '+(c?money(c.price)+' | '+c.platform+' | '+date(c.date)+' | '+(c.url||'No sale URL'):'Unavailable'))}lines.push('Average of '+d.averageCount+' sale(s): '+money(d.averageComp),'Source: '+(d.source||'CompSniper reported sales'), 'Status: '+(d.dataStatus||'live'), 'Retrieved: '+d.retrievedAt);return lines.join('\n')}
+function reportText(d){const lines=['WATERFRONT CARD SHOP / CARD COMP REPORT',d.card?.label||'Card not identified','Grade: '+(d.card?.grade||d.grader),'Cert: '+d.cert,'Card Ladder value: '+money(d.cardLadderValue)];for(let i=0;i<3;i++){const c=d.comps[i];lines.push('Comp '+(i+1)+': '+(c?money(c.price)+' | '+c.platform+' | '+date(c.date)+' | '+(c.url||'No sale URL'):'Unavailable'))}lines.push('Average of '+d.averageCount+' sale(s): '+money(d.averageComp),'Source: '+(d.source||'Card Ladder Pro (direct)'), 'Status: '+(d.dataStatus||'live'), 'Retrieved: '+d.retrievedAt);return lines.join('\n')}
 el('copy').addEventListener('click',async()=>{if(!latest)return;try{await navigator.clipboard.writeText(reportText(latest));message(status,'Comp report copied.','success')}catch{message(status,'Clipboard not accessible. Use Export CSV instead.','error')}});
 function csvCell(v){const s=String(v??'');return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replaceAll('"','""')+'"'}
 el('csv').addEventListener('click',()=>{if(!latest)return;const d=latest,head=['cert','grader','card','grade','card_ladder_value','comp_1_price','comp_1_date','comp_1_url','comp_2_price','comp_2_date','comp_2_url','comp_3_price','comp_3_date','comp_3_url','average_comp','count','retrieved_at','data_source','data_status'];const arr=[d.cert,d.grader,d.card?.label,d.card?.grade,d.cardLadderValue];for(let i=0;i<3;i++)arr.push(d.comps[i]?.price,d.comps[i]?.date,d.comps[i]?.url);arr.push(d.averageComp,d.averageCount,d.retrievedAt,d.source||'',d.dataStatus||'live');const blob=new Blob(['\ufeff'+head.map(csvCell).join(',')+'\r\n'+arr.map(csvCell).join(',')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='waterfront-comps-'+d.grader.toLowerCase()+'-'+d.cert+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200)});
@@ -468,7 +468,7 @@ el('export-scan-record').addEventListener('click',()=>{
  latest&&latest.cert===v&&latest.valueSource==='cardladder'?latest.comps?.[1]?.price:'',
  latest&&latest.cert===v&&latest.valueSource==='cardladder'?latest.comps?.[2]?.price:'',
  latest&&latest.cert===v&&latest.valueSource==='cardladder'?latest.averageComp:'',
- latest&&latest.cert===v&&latest.valueSource==='cardladder'?'Card Ladder via CompSniper':'Unverified',
+ latest&&latest.cert===v&&latest.valueSource==='cardladder'?'Card Ladder Pro directly':'Unverified',
  latest&&latest.cert===v&&latest.valueSource==='cardladder'?'Returned by provider':'Awaiting authorized Card Ladder data'];
  const blob=new Blob(['\ufeff'+headers.map(csvCell).join(',')+'\r\n'+values.map(csvCell).join(',')],{type:'text/csv;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='waterfront-card-scan-'+v+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
