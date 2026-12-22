@@ -43,7 +43,18 @@ export async function readCardLadder({cert,grader}){
  function certTrigger(){
   const explicit=unique(controls().filter(e=>/^(?:#|search by cert(?:ification)?(?: number| #)?|cert(?:ification)?(?: number| #)? search|search certificate(?: number)?)$/i.test(txt(e)||label(e))||/search by cert|cert(?:ification)? number search/i.test(e.getAttribute('aria-label')||e.getAttribute('title')||'')));
   if(explicit)return explicit;
-  const field=searchField();if(!field)return null;
+  // Verified in the signed-in site by inspecting the actual # element:
+  // <i class="icon material-icons icon">tag</i>. Its inner text is the
+  // Material Icons ligature name, not the displayed # glyph.
+  const icons=[...document.querySelectorAll('i.material-icons,i.material-icons-outlined,span.material-icons,span.material-icons-outlined')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&normalize(e.textContent)==='tag'&&!e.closest('[hidden],[aria-disabled="true"],button:disabled'));
+  const field=searchField();
+  if(icons.length===1)return icons[0];
+  if(icons.length>1&&field){
+   const f=field.getBoundingClientRect();
+   const near=unique(icons.filter(e=>{const r=e.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;return Math.abs(cy-(f.top+f.bottom)/2)<=24&&cx>=f.right-80&&cx<=f.right+60}));
+   if(near)return near;
+  }
+  if(!field)return null;
   const f=field.getBoundingClientRect();
   // Examine nearby small controls, including non-button SVGs, but only around
   // the right edge of the exact Sales History field. The separate filter icon
@@ -67,12 +78,29 @@ export async function readCardLadder({cert,grader}){
   }
   return null;
  }
- const selectState=e=>e&&(e.checked||e.control?.checked||e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.getAttribute('aria-pressed')==='true'||/^(checked|on|active|selected)$/.test(e.getAttribute('data-state')||'')||/\b(selected|active|checked)\b/.test(String(e.className))||e.querySelector('input:checked,[aria-checked="true"]'));
+ const selectState=e=>e&&(e.checked||e.control?.checked||e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.getAttribute('aria-pressed')==='true'||/^(checked|on|active|selected)$/.test(e.getAttribute('data-state')||'')||/\b(selected|active|checked)\b/.test(String(e.className))||e.querySelector('input:checked,[aria-checked="true"]')||[e,...e.querySelectorAll('i.material-icons,span.material-icons')].some(k=>k.matches('i.material-icons,span.material-icons')&&/^(?:check_box|check|done)$/.test(normalize(k.textContent))));
  const selectNative=(s,o)=>{s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));return s.value===o.value};
  const gradeCompany=s=>new RegExp('^(?:'+(grader==='BGS'?'BGS|BECKETT(?: GRADING SERVICES)?':grader)+')$','i').test(normalize(s));
  const setInput=(e,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
  const sameGrade=e=>/^(?:same grade(?:\s+only)?|show sales from this grade only)$/i.test(txt(e)||label(e));
- const sameGradeControl=(root=document)=>unique(nodes('label,input[type="checkbox"],[role="checkbox"],button,[role="button"],[role="radio"]',root).filter(sameGrade));
+ function sameGradeControl(root=document){
+  const standard=unique(nodes('label,input[type="checkbox"],[role="checkbox"],button,[role="button"],[role="radio"]',root).filter(sameGrade));
+  if(standard)return standard;
+  // Vue can render its checkbox as a custom div or Material Icons glyph.
+  // Look only inside the small wrapper of the exact on-screen grade label.
+  const words=unique(nodes('label,div,span,p',root).filter(e=>/^show sales from this grade only$/i.test(txt(e))));
+  if(!words)return null;
+  let e=words;
+  for(let i=0;e&&root.contains(e)&&i<5;i++,e=e.parentElement){
+   if(txt(e).length>100)break;
+   const checkbox=unique(nodes('input[type="checkbox"],[role="checkbox"]',e));
+   if(checkbox)return checkbox;
+   const icon=unique(nodes('i.material-icons,span.material-icons',e).filter(k=>/^(?:check_box|check_box_outline_blank|check|done)$/i.test(normalize(k.textContent))));
+   if(icon)return icon;
+   if(e.matches('[class*="checkbox" i]')||e.querySelector('[class*="checkbox" i]'))return e;
+  }
+  return null;
+ }
  function matchingRoot(input){
   const dialog=input.closest('[role="dialog"],dialog,form');
   if(dialog)return dialog;
@@ -115,14 +143,21 @@ export async function readCardLadder({cert,grader}){
    if(o){chosen=selectNative(s,o);break}
   }
   if(!chosen){
-   const dropdown=()=>unique(controls(root).filter(e=>e.getAttribute('role')==='combobox'||/^(grader|grading company|select grader|select grading company|PSA|CGC|BGS|SGC)$/i.test(txt(e))));
+   const graderName=e=>/^(?:PSA|CGC|BGS|SGC|BECKETT(?: GRADING SERVICES)?)$/i.test(txt(e)||e.value||'');
+   const dropdown=()=>{
+    const formal=unique(controls(root).filter(e=>e.getAttribute('role')==='combobox'));
+    if(formal)return formal;
+    const current=unique(nodes('button,[role="button"],div,span',root).filter(graderName));
+    if(current)return current;
+    return unique(controls(root).filter(e=>/^(grader|grading company|select grader|select grading company)$/i.test(txt(e))));
+   };
    let open=dropdown();
    if(open){
     const selected=()=>{const e=dropdown();return e&&gradeCompany(txt(e)||e.value||'')};
     if(selected())chosen=true;
     else{
      click(open);
-     const option=await waitFor(()=>unique(nodes('[role="option"],[role="menuitem"],li,button,[role="button"]').filter(e=>e!==open&&gradeCompany(txt(e)||label(e)))),5000);
+     const option=await waitFor(()=>unique(nodes('[role="option"],[role="menuitem"],li,button,[role="button"],div,span').filter(e=>e!==open&&gradeCompany(txt(e)||label(e))&&(!root.contains(e)||e.getAttribute('role')==='option'||e.getAttribute('role')==='menuitem'||getComputedStyle(e).cursor==='pointer'||e.closest('[role="listbox"],[class*="option" i],[class*="menu" i],[class*="dropdown" i]')))),5000);
      if(option){click(option);chosen=!!await waitFor(selected,3000)}
     }
    }

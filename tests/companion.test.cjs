@@ -28,6 +28,14 @@ test('browser reads rendered exact-grade sale rows and refuses mixed grades',asy
  // Grade/Grader/Profile filter summary and labeled sale list items.
  const observedResults=observedModal.replace('<h2>Cert #00123456</h2><h3>2024 Test card PSA 10</h3><div>CL Value $105</div>','<div>Grade: 10, Grader: PSA, Profile: 2024 Test card (Pop 123)</div><div>CL Value $105</div>').replace(/<article>(.*?) Nov (\d), 2026 \$([0-9]+)<\/article>/g,'<div><div>$1</div><div>Date Sold <strong>Nov $2, 2026</strong></div><div>Type Auction</div><div>Price <strong>$$$3</strong></div></div>');
  await page.setContent(observedResults);const profileResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(profileResult.ok,true,JSON.stringify(profileResult));assert.equal(profileResult.card.label,'2024 Test card');assert.equal(profileResult.cardLadderValue,105);assert.deepEqual(profileResult.comps.map(c=>c.price),[120,100,80]);
+ // Actual live icon markup from DevTools (Material Icons ligature "tag").
+ // The click is wired on its enclosing div, not an accessible button.
+ const inspected=observedResults.replace(/<button id="open"[^>]*><svg[\s\S]*?<\/svg><\/button>/,'<div id="open"><i data-v-65d8b516="" data-v-520a4414="" class="icon material-icons icon" style="font-size: 20px;">tag</i></div>');
+ await page.setContent(inspected);const inspectedResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(inspectedResult.ok,true,JSON.stringify(inspectedResult));assert.equal(inspectedResult.cardLadderValue,105);
+ const customModal=inspected.replace('<button type="button" role="combobox" aria-label="Grader">PSA</button>','<div><span>Grader</span><div><span>PSA</span><i class="material-icons">expand_more</i></div></div>').replace('<label><input type="checkbox" checked>Show sales from this grade only</label>','<div><div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span></div>');
+ await page.setContent(customModal);const customResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(customResult.ok,true,JSON.stringify(customResult));assert.equal(customResult.cardLadderValue,105);
+
+
 
 
 

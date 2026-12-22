@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Waterfront Card Shop Companion",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Runs user-initiated Card Ladder certificate lookups for the private Waterfront scanner.",
   "permissions": ["scripting", "storage"],
   "host_permissions": ["https://app.cardladder.com/*", "https://www.cardladder.com/*", "https://cardladder.com/*"],
