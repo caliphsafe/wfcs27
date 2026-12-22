@@ -121,17 +121,41 @@ export async function readCardLadder({cert,grader}){
  }
  // The actual cert search result is a profile + grade + grader filter
  // summary. It does not include the original certification number.
+ function explicitRouteFilters(){
+  try{
+   // This is the user-visible address after Card Ladder applies its UI
+   // search filters, not a private endpoint or a guessed query.
+   const raw=new URL(location.href).searchParams.get('filters')||'';
+   const filters=new Map();
+   for(const segment of raw.split('|')){
+    const m=segment.match(/^\s*(grade|grader|profileId)\s*:\s*(.+?)\s*$/i);
+    if(!m)continue;const k=m[1].toLowerCase();
+    if(filters.has(k))return null;filters.set(k,m[2]);
+   }
+   const grade=filters.get('grade'),company=String(filters.get('grader')||'').toUpperCase();
+   if(!/^(?:10|[1-9](?:\.5)?)$/.test(grade||'')||!['PSA','CGC','BGS','SGC','BECKETT'].includes(company)||!filters.get('profileid'))return null;
+   return {grade,grader:company==='BECKETT'?'BGS':company};
+  }catch{return null}
+ }
  function profileSummary(){
-  const matches=nodes('div,p,span,a,[role="heading"],h1,h2,h3').map(e=>({e,t:txt(e)})).filter(({t})=>t.length<=360&&/Grade:\s*(?:10|[1-9](?:\.5)?),?\s*Grader:\s*(?:PSA|CGC|BGS|SGC|Beckett),?\s*Profile:/i.test(t)&&!/(CL Value|Date Sold|Fixed Price|Best Offer|Auction)/i.test(t));
-  const minimal=matches.filter(x=>!matches.some(y=>x!==y&&x.e.contains(y.e)));
-  const results=minimal.map(({t})=>{
-   const m=t.match(/Grade:\s*(10|[1-9](?:\.5)?),?\s*Grader:\s*(PSA|CGC|BGS|SGC|Beckett),?\s*Profile:\s*(.+)$/i);
-   if(!m)return null;
-   const title=m[3].replace(/\s*\(Pop\s*[\d,]+\).*$/i,'').replace(/\s*[×✕]$/,'').trim();
-   const company=m[2].toUpperCase()==='BECKETT'?'BGS':m[2].toUpperCase();
-   return title.length>5&&title.length<=220?{grade:m[1],grader:company,title}:null;
+  const route=explicitRouteFilters();
+  const matches=nodes('div,p,span,a,[role="heading"],h1,h2,h3').filter(e=>e.textContent.length<=400).map(e=>({e,t:txt(e)})).filter(({t})=>t.length<=360&&/Profile:\s*\S/i.test(t)&&!/(CL Value|Date Sold|Fixed Price|Best Offer|Auction)/i.test(t));
+  const fields=matches.map(({e,t})=>{
+   const g=t.match(/(?:^|\s|[,;|])Grade:\s*(10|[1-9](?:\.5)?)(?![\d.])/i);
+   const c=t.match(/(?:^|\s|[,;|])Grader:\s*(PSA|CGC|BGS|SGC|Beckett)\b/i);
+   const uiCompany=c?(c[1].toUpperCase()==='BECKETT'?'BGS':c[1].toUpperCase()):null;
+   return {e,t,g,uiCompany};
+  });
+  // A visible filter must never contradict the explicit URL filters.
+  if(route&&fields.some(({g,uiCompany})=>(g&&g[1]!==route.grade)||(uiCompany&&uiCompany!==route.grader)))return null;
+  const results=fields.map(({e,t,g,uiCompany})=>{
+   const grade=g?.[1]||route?.grade,company=uiCompany||route?.grader;
+   if(!grade||!company)return null;
+   const title=t.match(/Profile:\s*(.+)$/i)?.[1].split(/(?:\s*[,;|]\s*|\s+)Grade(?:r)?:\s*/i)[0].replace(/\s*\(Pop\s*[\d,]+\).*$/i,'').replace(/\s*[×✕]$/,'').trim()||'';
+   return title.length>5&&title.length<=220?{e,grade,grader:company,title}:null;
   }).filter(Boolean);
-  const distinct=[...new Map(results.map(x=>[JSON.stringify(x),x])).values()];
+  const minimal=results.filter(x=>!results.some(y=>x!==y&&x.e&&y.e&&x.e!==y.e&&x.e.contains(y.e)));
+  const distinct=[...new Map(minimal.map(({grade,grader,title})=>[JSON.stringify({grade,grader,title}),{grade,grader,title}])).values()];
   return distinct.length===1?distinct[0]:null;
  }
  try{
@@ -217,7 +241,7 @@ export async function readCardLadder({cert,grader}){
    // the original certificate and matching grade instead of a filter chip.
    const heading=nodes('h1,h2,h3,[role="heading"]').map(txt).find(t=>new RegExp('(?:cert(?:ification)?(?: number)?|#)\\s*[:#]?\\s*'+cert.replace(/[-]/g,'\\-')+'\\b','i').test(t));
    return heading?{legacy:true}:null;
-  },16000);
+  },28000);
   if(!confirmedProfile)return failure('cert_match','Card Ladder did not display a new certificate-derived profile with an explicit Grade and the requested Grader. No prices were imported.');
   if(confirmedProfile.legacy&&!exact)return failure('same_grade','Card Ladder did not display an exact-grade filter or confirm its grade-only checkbox. No prices were imported.');
 
@@ -262,8 +286,52 @@ export async function readCardLadder({cert,grader}){
    comps.push({price,date:d,grade,platform:'Recorded sale',url:link});
   }
   if(comps.some((c,i)=>i>0&&c.date>comps[i-1].date))return failure('sale_order','The visible sales were not newest first. No prices were imported.');
-  const valueLabels=nodes('span,p,strong,div').filter(e=>/^(card ladder value|cl value)\s*:?\s*(?:US\s*)?\$[\d,.]+\s*\??$/i.test(txt(e)));
-  const values=[...new Set(valueLabels.map(e=>money(txt(e))).filter(x=>x>0))];
-  return {ok:true,cert,grader,card:{label:title,grade},sameGrade:true,comps:comps.slice(0,3),cardLadderValue:values.length===1?values[0]:null,profileUrl:location.href};
+  // Card Ladder's CL Value wordmark is an inline SVG image, not DOM
+  // text. The actual inspected logo has this unique viewBox and path
+  // signature. Resolve only the single displayed amount in its compact
+  // value container, never an adjacent sale price or inferred estimate.
+  const isValueLogo=e=>{
+   if(!visible(e))return false;
+   const alt=normalize(e.getAttribute('alt')||e.getAttribute('aria-label')||'');
+   if(/^(?:cl|card ladder) value$/i.test(alt))return true;
+   const src=e.getAttribute('src')||'';if(!/^data:image\/svg\+xml[,;]/i.test(src))return false;
+   try{
+    const svg=src.includes(';base64,')?atob(src.split(',')[1]):decodeURIComponent(src.slice(src.indexOf(',')+1));
+    return /viewBox=['"]0 0 80\.388 13\.467['"]/.test(svg)&&svg.includes('M12.978-12.636,8.5')&&svg.includes('M6.607,13.147');
+   }catch{return false}
+  };
+  function withoutIcons(e){
+   // Ignore the Material Icons "help"/"info" ligatures adjoining the
+   // displayed currency; they are decoration, not part of the amount.
+   const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+   const pieces=[];let n;
+   while(n=w.nextNode()){
+    const p=n.parentElement;
+    if(!p||!visible(p)||p.closest('svg,i.material-icons,span.material-icons,[role="tooltip"],[aria-hidden="true"]'))continue;
+    pieces.push(n.textContent);
+   }
+   return normalize(pieces.join(' '));
+  }
+  const exactValue=t=>/^(?:(?:card ladder value|cl value)\s*:?\s*)?(?:US\s*)?\$\s*[0-9][\d,]*(?:\.\d{1,2})?\s*\??$/i.test(t)?money(t):null;
+  function cardLadderValue(){
+   const values=[];
+   // Conventional layouts with an explicit visible text label.
+   for(const e of nodes('span,p,strong,div,h1,h2,h3,h4,label').filter(e=>e.textContent.length<140&&/^(?:card ladder value|cl value)\b/i.test(normalize(e.textContent)))){
+    const n=exactValue(withoutIcons(e));if(n>0)values.push(n);
+   }
+   // Actual inspected layout: the wordmark image followed by a price.
+   for(const logo of nodes('img').filter(isValueLogo)){
+    let p=logo.parentElement;
+    for(let i=0;p&&i<5;i++,p=p.parentElement){
+     if(p.textContent.length>180||/Date Sold|Best Offer|Fixed Price|Auction/i.test(txt(p)))break;
+     const t=withoutIcons(p),n=exactValue(t);
+     if(n>0){values.push(n);break}
+    }
+   }
+   const uniqueValues=[...new Set(values)];return uniqueValues.length===1?uniqueValues[0]:null;
+  }
+  // CL Value can be rendered after the sale list in a background tab.
+  const value=await waitFor(cardLadderValue,6500);
+  return {ok:true,cert,grader,card:{label:title,grade},sameGrade:true,comps:comps.slice(0,3),cardLadderValue:typeof value==='number'?value:null,profileUrl:location.href};
  }catch(e){return e?.code?e:failure('page_error','The Card Ladder interface could not be read safely. No prices were imported.')}
 }

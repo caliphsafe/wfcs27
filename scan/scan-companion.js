@@ -7,7 +7,7 @@
   const waiter=pending.get(e.data.id);if(!waiter)return;
   pending.delete(e.data.id);clearTimeout(waiter.timer);waiter.resolve(e.data.result);
  });
- function request(action,body={},ms=action==='lookup'?95000:action==='queue-enable'?45000:3000){
+ function request(action,body={},ms=action==='lookup'?230000:action==='queue-enable'?45000:3000){
   return new Promise(resolve=>{
    const id=crypto.randomUUID();
    const timer=setTimeout(()=>{pending.delete(id);resolve({ok:false,code:action==='lookup'?'companion_timeout':'companion_missing',message:action==='lookup'?'Card Ladder lookup timed out. Check its browser tab and retry.':'Install the Chrome companion, then reload this page.'})},ms);
@@ -19,8 +19,8 @@
  async function ping(){
   const r=await request('ping',{},1500);
   const v=String(r?.version||'').split('.').map(Number);
-  installed=!!r?.ok&&(v[0]>1||v[0]===1&&v[1]>=1);
-  message(installed?'Chrome companion '+r.version+' installed. Connect Card Ladder once, then scan or enter a certificate.':r?.ok?'Update required: download Chrome companion 1.1.0, replace its files, and click Reload on chrome://extensions. Then refresh this page.':'Install the Chrome companion on this computer, then reload the scanner.');
+  installed=!!r?.ok&&(v[0]>1||v[0]===1&&(v[1]>1||v[1]===1&&v[2]>=1));
+  message(installed?'Chrome companion '+r.version+' installed. Connect Card Ladder once, then scan or enter a certificate.':r?.ok?'Update required: download Chrome companion 1.1.1, replace its files, and click Reload on chrome://extensions. Then refresh this page.':'Install the Chrome companion on this computer, then reload the scanner.');
   $('companion-connect').disabled=!installed;
   $('companion-install').hidden=installed;
   $('companion-install').textContent=r?.ok&&!installed?'DOWNLOAD COMPANION UPDATE':'DOWNLOAD CHROME COMPANION';

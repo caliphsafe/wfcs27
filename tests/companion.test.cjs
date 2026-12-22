@@ -39,6 +39,21 @@ test('browser reads rendered exact-grade sale rows and refuses mixed grades',asy
  // still proves the exact-grade restriction.
  const inline=customModal.replace('<div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span>','<i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i>Show sales from this grade only');
  await page.setContent(inline);const inlineResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(inlineResult.ok,true,JSON.stringify(inlineResult));
+ // The live CL Value label is a wordmark image (dark and light variants)
+ // rather than literal text. Its unique viewBox + path prefixes identify
+ // it while the adjacent amount stays separate from the latest sale.
+ const logoSvg=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80.388 13.467"><path d="M12.978-12.636,8.5 L10 10"/><path d="M6.607,13.147 L5 5"/></svg>');
+ const imageValue=customModal.replace('<div>CL Value $105</div>',`<div><img width="80" height="14" class="dark-only" src="data:image/svg+xml,${logoSvg}"><img width="80" height="14" class="light-only" style="display:none" src="data:image/svg+xml,${logoSvg}"><strong>$105.25</strong><i class="material-icons">help_outline</i></div>`);
+ await page.setContent(imageValue);const imageResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(imageResult.ok,true,JSON.stringify(imageResult));assert.equal(imageResult.cardLadderValue,105.25);assert.deepEqual(imageResult.comps.map(c=>c.price),[120,100,80]);
+ const reordered=imageValue.replace('Grade: 10, Grader: PSA, Profile: 2024 Test card (Pop 123)','Profile: 2024 Test card (Pop 123), Grader: PSA, Grade: 10');
+ await page.setContent(reordered);const reorderResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(reorderResult.ok,true,JSON.stringify(reorderResult));assert.equal(reorderResult.card.label,'2024 Test card');assert.equal(reorderResult.cardLadderValue,105.25);
+ // Some profile summaries render separately from the explicit grade and
+ // grader URL filters. Only a new cert-submitted result with both is valid.
+ const filtered=imageValue.replace('Grade: 10, Grader: PSA, Profile: 2024 Test card (Pop 123)','Profile: 2024 Test card (Pop 123)').replace("document.getElementById('search').onclick=()=>{","document.getElementById('search').onclick=()=>{history.replaceState(null,'','?filters=grader%3Apsa%7Cgrade%3A10%7CprofileId%3Amatched-123');");
+ await page.route('https://app.cardladder.com/sales-history',r=>r.fulfill({contentType:'text/html',body:filtered}));
+ await page.goto('https://app.cardladder.com/sales-history');
+ const urlResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(urlResult.ok,true,JSON.stringify(urlResult));assert.equal(urlResult.card.grade,'PSA 10');assert.equal(urlResult.cardLadderValue,105.25);
+ await page.goto('about:blank');
  // Regression: a custom checked checkbox must never be clicked, while
  // an unchecked one must receive exactly one click and become checked.
  const toggleFixture=customModal.replace('<div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span>','<div id="grade-toggle"><i id="grade-glyph" data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i><span>Show sales from this grade only</span></div>').replace("document.getElementById('search').onclick=()=>{","window.__gradeClicks=0;document.getElementById('grade-toggle').onclick=()=>{window.__gradeClicks++;const g=document.getElementById('grade-glyph');g.textContent=g.textContent==='check_box'?'check_box_outline_blank':'check_box';g.classList.toggle('active')};document.getElementById('search').onclick=()=>{if(document.getElementById('grade-glyph').textContent!=='check_box'){document.getElementById('root').innerHTML='<div>Profile: 2024 Test card</div>';return;}");
@@ -79,6 +94,22 @@ test('companion reuses a background tab for lookups and focuses Card Ladder only
   calls.length=0;assert.equal((await send('lookup')).ok,true);assert.equal(calls[0][1].active,undefined);assert.equal(calls.some(c=>c[0]==='focus'),false);
   calls.length=0;reply={ok:false,code:'login_required'};assert.equal((await send('lookup')).code,'login_required');assert.ok(calls.some(c=>c[0]==='focus'));
   calls.length=0;assert.equal((await send('connect')).ok,true);assert.ok(calls.some(c=>c[0]==='focus'));
+ }finally{delete global.chrome}
+});
+
+test('repeated lookup waits for a fresh route and retries a transient profile failure once',async()=>{
+ let listener,storedId=22,tab={id:22,windowId:7,status:'complete',url:'https://app.cardladder.com/sales-history?filters=profileId%3Aold'},reads=0,updates=0,attempts=0,nav=false;
+ global.chrome={
+  storage:{session:{get:async()=>({cardTabId:storedId}),set:async v=>{storedId=v.cardTabId}}},
+  tabs:{get:async()=>{if(nav&&++reads>=3){tab.url='https://app.cardladder.com/sales-history';nav=false}return {...tab}},update:async(_,opts)=>{assert.equal(opts.active,undefined);assert.equal(opts.url,'https://app.cardladder.com/sales-history');reads=0;nav=true;updates++;return {...tab}}},
+  windows:{update:async()=>{throw Error('Unexpected foreground activation')}},
+  runtime:{onMessage:{addListener:fn=>{listener=fn}},getManifest:()=>({version:'1.1.1'})},
+  scripting:{executeScript:async()=>{assert.equal(tab.url,'https://app.cardladder.com/sales-history');assert.ok(reads>=3);tab.url+='?filters=profileId%3Aresult';return [{result:++attempts===1?{ok:false,code:'cert_match'}:{ok:true}}]}}
+ };
+ try{
+  await import('../browser-companion/background.mjs?fresh-navigation-test');
+  const r=await new Promise(resolve=>listener({action:'lookup',cert:'108883373',grader:'PSA'},{url:'https://wfcs27.vercel.app/scan',frameId:0,tab:{id:55}},resolve));
+  assert.equal(r.ok,true);assert.equal(updates,2);assert.equal(attempts,2);
  }finally{delete global.chrome}
 });
 

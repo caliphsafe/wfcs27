@@ -24,21 +24,41 @@ async function cardTab(interactive=false){
 }
 async function focus(tabId){try{const t=await chrome.tabs.get(tabId);await chrome.windows.update(t.windowId,{focused:true});await chrome.tabs.update(tabId,{active:true})}catch{}}
 async function loaded(id){
- for(let i=0;i<100;i++){const t=await chrome.tabs.get(id);if(t.status==='complete')return t;await new Promise(r=>setTimeout(r,250))}
- throw Error('Card Ladder did not finish opening.');
+ // tabs.update can resolve before the navigation has actually committed.
+ // Never inject into a previous filtered result that still reports complete.
+ const until=Date.now()+30000;
+ while(Date.now()<until){
+  const t=await chrome.tabs.get(id);
+  if(t.status==='complete'&&!t.pendingUrl){
+   try{
+    const u=new URL(t.url);
+    if(u.origin!=='https://app.cardladder.com'||/\/login|\/sign-in|\/signin|\/auth\//i.test(u.pathname))return t;
+    if(/^\/sales-history\/?$/.test(u.pathname)&&!u.searchParams.get('filters'))return t;
+   }catch{}
+  }
+  await new Promise(r=>setTimeout(r,250));
+ }
+ throw Error('Card Ladder did not finish opening a fresh Sales History page.');
 }
 async function lookup(m){
  try{
-  const id=await cardTab(false);
-  const tab=await loaded(id);
-  if(!String(tab.url).startsWith('https://app.cardladder.com/')){
-   await focus(id);return fail('login_required','Sign in on the official Card Ladder tab, then retry.');
+  // Both scanner and spreadsheet go through the same fresh navigation.
+  // A single retry is permitted only when the current UI was not ready;
+  // no retry for rejected, mismatched or verification-required results.
+  for(let attempt=0;attempt<2;attempt++){
+   const id=await cardTab(false);
+   const tab=await loaded(id);
+   if(!String(tab.url).startsWith('https://app.cardladder.com/')){
+    await focus(id);return fail('login_required','Sign in on the official Card Ladder tab, then retry.');
+   }
+   const [response]=await chrome.scripting.executeScript({target:{tabId:id},func:readCardLadder,args:[{cert:m.cert,grader:m.grader}]});
+   const result=response?.result||fail('no_response','Card Ladder page did not return a result.');
+   if(['login_required','verification_required'].includes(result.code)){await focus(id);return result}
+   if(attempt===0&&['cert_match','sale_rows','no_response'].includes(result.code)){await new Promise(r=>setTimeout(r,750));continue}
+   return result;
   }
-  const [response]=await chrome.scripting.executeScript({target:{tabId:id},func:readCardLadder,args:[{cert:m.cert,grader:m.grader}]});
-  const result=response?.result||fail('no_response','Card Ladder page did not return a result.');
-  if(['login_required','verification_required'].includes(result.code))await focus(id);
-  return result;
  }catch{return fail('browser_error','Card Ladder could not complete the browser lookup. Make sure its tab is open and retry.')}
+ return fail('browser_error','Card Ladder could not complete the browser lookup.');
 }
 async function getWorker(){return (await chrome.storage.local?.get(LOCAL))?.[LOCAL]||null}
 async function alarmEnabled(){
