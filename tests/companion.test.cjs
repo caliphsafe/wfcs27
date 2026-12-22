@@ -81,3 +81,39 @@ test('companion reuses a background tab for lookups and focuses Card Ladder only
   calls.length=0;assert.equal((await send('connect')).ok,true);assert.ok(calls.some(c=>c[0]==='focus'));
  }finally{delete global.chrome}
 });
+
+test('enabled spreadsheet worker claims and completes a queued certificate without opening the scanner',async()=>{
+ const crypto=require('node:crypto');
+ const origFetch=global.fetch;const local={},calls=[];let listener,alarmHandler,tab,storedId,alarm,claimOnce=true,waitComplete;
+ const finished=new Promise(resolve=>{waitComplete=resolve});
+ const job={jobId:crypto.randomUUID(),claimId:crypto.randomUUID(),cert:'00123456',grader:'PSA'},workerId=crypto.randomUUID();
+ global.chrome={
+  storage:{
+   local:{get:async k=>({[k]:local[k]}),set:async v=>Object.assign(local,v),remove:async k=>{delete local[k]},setAccessLevel:async()=>{}},
+   session:{get:async()=>({cardTabId:storedId}),set:async v=>{storedId=v.cardTabId}}
+  },
+  tabs:{create:async opt=>{calls.push(['tab',opt]);tab={id:22,url:opt.url,status:'complete',windowId:1};return tab},get:async()=>tab,update:async(_,opt)=>{calls.push(['tab-update',opt]);if(opt.url)tab.url=opt.url;return tab}},
+  windows:{update:async()=>{calls.push(['focus'])}},
+  runtime:{onMessage:{addListener:f=>{listener=f}},onStartup:{addListener(){}},onInstalled:{addListener(){}},getManifest:()=>({version:'1.1.0'})},
+  alarms:{get:async()=>alarm,create:async(name,opts)=>{alarm={name,...opts}},clear:async()=>{alarm=null},onAlarm:{addListener:f=>{alarmHandler=f}}},
+  scripting:{executeScript:async()=>[{result:{ok:true,cert:job.cert,grader:job.grader,sameGrade:true}}]}
+ };
+ global.fetch=async(url,options)=>{
+  assert.equal(url,'https://wfcs27.vercel.app/api/sheet-worker');assert.equal(options.credentials,'omit');
+  assert.equal(options.headers.Authorization,'Bearer '+'a'.repeat(64));const b=JSON.parse(options.body);assert.equal(b.workerId,workerId);
+  calls.push(['request',b.action]);
+  if(b.action==='claim'){const next=claimOnce?job:null;claimOnce=false;return new Response(JSON.stringify({ok:true,job:next}),{status:200})}
+  if(b.action==='complete'){assert.equal(b.job.jobId,job.jobId);waitComplete();return new Response(JSON.stringify({ok:true,row:2}),{status:200})}
+  throw Error('Unexpected action');
+ };
+ try{
+  await import('../browser-companion/background.mjs?queue-test');
+  const send=(msg)=>new Promise(resolve=>listener(msg,{url:'https://wfcs27.vercel.app/scan',frameId:0,tab:{id:55}},resolve));
+  const enabled=await send({action:'queue-enable',workerId,token:'a'.repeat(64)});
+  assert.equal(enabled.queueEnabled,true);assert.equal(enabled.token,undefined);assert.equal(alarm.periodInMinutes,.5);
+  await Promise.race([finished,new Promise((_,reject)=>setTimeout(()=>reject(Error('Queue did not complete.')),3000))]);await new Promise(r=>setTimeout(r,30));
+  assert.equal(local.wfcsPendingCompletion,undefined);assert.equal(calls.find(c=>c[0]==='tab')[1].active,false);assert.equal(calls.some(c=>c[0]==='focus'),false);
+  assert.equal((await send({action:'ping'})).queueEnabled,true);
+  const disabled=await send({action:'queue-disable'});assert.equal(disabled.queueEnabled,false);assert.equal(alarm,null);assert.equal(local.wfcsSheetWorker,undefined);
+ }finally{delete global.chrome;global.fetch=origFetch}
+});

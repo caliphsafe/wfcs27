@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-companion.js?v=4"></script>
+  <script defer src="/scan/scan-companion.js?v=5"></script>
   <script defer src="/scan/scan-v12.js?v=14"></script>
   <script defer src="/scan/scan-sheet.js"></script>
 </head>
@@ -68,6 +68,7 @@
 <div class="scan-ledger-controls"><a id="companion-install" class="scan-button" href="/scan/downloads/waterfront-card-companion.zip" download>DOWNLOAD CHROME COMPANION</a><button type="button" id="companion-connect" class="scan-button scan-button--alt" disabled>CONNECT CARD LADDER</button></div>
 <p><a href="https://github.com/caliphsafe/wfcs27/blob/main/browser-companion/README.md" target="_blank" rel="noopener noreferrer">One-time installation guide</a></p>
 <p id="sheet-sync-message" role="status" aria-live="polite">Checking Google Sheet connection…</p><button type="button" id="sheet-sync-retry" class="scan-button scan-button--alt" hidden>RETRY GOOGLE SHEET SAVE</button>
+<div class="scan-ledger-controls"><button type="button" id="sheet-worker-toggle" class="scan-button scan-button--alt" disabled>ENABLE SPREADSHEET LOOKUPS</button></div><p id="sheet-worker-status" role="status" aria-live="polite">Enter certificates directly in the private sheet after enabling its companion once on this computer.</p>
 </section><div class="scan-layout">
           <section class="scan-card scan-input-panel" aria-labelledby="input-heading">
             <div class="scan-card__heading"><span class="scan-step">01</span><div><div class="scan-kicker">THE INPUT</div><h3 id="input-heading">Scan a card</h3></div></div>

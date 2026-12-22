@@ -28,6 +28,9 @@
   "functions": {
     "api/scan-import.js": {
       "maxDuration": 60
+    },
+    "api/sheet-worker.js": {
+      "maxDuration": 60
     }
   }
 }
