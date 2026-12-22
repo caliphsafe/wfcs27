@@ -34,6 +34,22 @@ test('browser reads rendered exact-grade sale rows and refuses mixed grades',asy
  await page.setContent(inspected);const inspectedResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(inspectedResult.ok,true,JSON.stringify(inspectedResult));assert.equal(inspectedResult.cardLadderValue,105);
  const customModal=inspected.replace('<button type="button" role="combobox" aria-label="Grader">PSA</button>','<div><span>Grader</span><div><span>PSA</span><i class="material-icons">expand_more</i></div></div>').replace('<label><input type="checkbox" checked>Show sales from this grade only</label>','<div><div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span></div>');
  await page.setContent(customModal);const customResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(customResult.ok,true,JSON.stringify(customResult));assert.equal(customResult.cardLadderValue,105);
+ // Actual failure: the checkbox has inline text, and the dialog is
+ // removed on submit. The new explicit Grade/Grader/Profile summary
+ // still proves the exact-grade restriction.
+ const inline=customModal.replace('<div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span>','<i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i>Show sales from this grade only');
+ await page.setContent(inline);const inlineResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(inlineResult.ok,true,JSON.stringify(inlineResult));
+ // Regression: a custom checked checkbox must never be clicked, while
+ // an unchecked one must receive exactly one click and become checked.
+ const toggleFixture=customModal.replace('<div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span>','<div id="grade-toggle"><i id="grade-glyph" data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i><span>Show sales from this grade only</span></div>').replace("document.getElementById('search').onclick=()=>{","window.__gradeClicks=0;document.getElementById('grade-toggle').onclick=()=>{window.__gradeClicks++;const g=document.getElementById('grade-glyph');g.textContent=g.textContent==='check_box'?'check_box_outline_blank':'check_box';g.classList.toggle('active')};document.getElementById('search').onclick=()=>{if(document.getElementById('grade-glyph').textContent!=='check_box'){document.getElementById('root').innerHTML='<div>Profile: 2024 Test card</div>';return;}");
+ await page.setContent(toggleFixture);const kept=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(kept.ok,true,JSON.stringify(kept));assert.equal(await page.evaluate(()=>window.__gradeClicks),0);
+ await page.setContent(toggleFixture.replace('class="icon material-icons icon active">check_box</i>','class="icon material-icons icon">check_box_outline_blank</i>'));const enabled=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(enabled.ok,true,JSON.stringify(enabled));assert.equal(await page.evaluate(()=>window.__gradeClicks),1);
+
+ const missingControl=customModal.replace('<div class="checkbox"><i data-v-65d8b516="" data-v-333e8f26="" class="icon material-icons icon active">check_box</i></div><span>Show sales from this grade only</span>','<span>Show sales from this grade only</span>');
+ await page.setContent(missingControl);const returnedFilter=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(returnedFilter.ok,true,JSON.stringify(returnedFilter));assert.equal(returnedFilter.sameGrade,true);
+ const noFilter=missingControl.replace('<div>Grade: 10, Grader: PSA, Profile: 2024 Test card (Pop 123)</div>','<h2>Cert #00123456</h2><h3>2024 Test card PSA 10</h3>');
+ await page.setContent(noFilter);const rejected=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(rejected.code,'same_grade');
+
 
 
 
@@ -42,4 +58,26 @@ test('browser reads rendered exact-grade sale rows and refuses mixed grades',asy
  await page.setContent(fixture('9'));const wrong=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(wrong.code,'mixed_grade');
  await page.setContent('<input type="password">');const login=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(login.code,'login_required');
  }finally{await browser.close()}
+});
+
+test('companion reuses a background tab for lookups and focuses Card Ladder only for connect or sign-in',async()=>{
+ const calls=[];let listener,tab,storedId,reply={ok:true},id=22;
+ global.chrome={
+  storage:{session:{get:async()=>({cardTabId:storedId}),set:async v=>{storedId=v.cardTabId}}},
+  tabs:{
+   create:async opts=>{calls.push(['create',opts]);tab={id,windowId:7,status:'complete',url:opts.url};return tab},
+   get:async()=>tab,
+   update:async (tid,opts)=>{calls.push(['update',opts]);if(opts.url)tab.url=opts.url;return tab}
+  },windows:{update:async (wid,opts)=>{calls.push(['focus',opts])}},
+  runtime:{onMessage:{addListener:fn=>{listener=fn}},getManifest:()=>({version:'1.0.3'})},
+  scripting:{executeScript:async()=>[{result:reply}]}
+ };
+ try{
+  await import('../browser-companion/background.mjs');
+  const send=(action)=>new Promise(resolve=>listener({action,cert:'00123456',grader:'PSA'},{url:'https://wfcs27.vercel.app/scan',frameId:0,tab:{id:55}},resolve));
+  assert.equal((await send('lookup')).ok,true);assert.equal(calls[0][1].active,false);assert.equal(calls.some(c=>c[0]==='focus'),false);
+  calls.length=0;assert.equal((await send('lookup')).ok,true);assert.equal(calls[0][1].active,undefined);assert.equal(calls.some(c=>c[0]==='focus'),false);
+  calls.length=0;reply={ok:false,code:'login_required'};assert.equal((await send('lookup')).code,'login_required');assert.ok(calls.some(c=>c[0]==='focus'));
+  calls.length=0;assert.equal((await send('connect')).ok,true);assert.ok(calls.some(c=>c[0]==='focus'));
+ }finally{delete global.chrome}
 });

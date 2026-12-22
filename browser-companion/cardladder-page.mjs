@@ -78,28 +78,37 @@ export async function readCardLadder({cert,grader}){
   }
   return null;
  }
- const selectState=e=>e&&(e.checked||e.control?.checked||e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.getAttribute('aria-pressed')==='true'||/^(checked|on|active|selected)$/.test(e.getAttribute('data-state')||'')||/\b(selected|active|checked)\b/.test(String(e.className))||e.querySelector('input:checked,[aria-checked="true"]')||[e,...e.querySelectorAll('i.material-icons,span.material-icons')].some(k=>k.matches('i.material-icons,span.material-icons')&&/^(?:check_box|check|done)$/.test(normalize(k.textContent))));
+ const isMaterialCheckbox=e=>!!e&&e.matches('i.material-icons,span.material-icons,i.material-icons-outlined,span.material-icons-outlined')&&/^(?:check_box|check_box_outline_blank)$/.test(normalize(e.textContent));
+ const selectState=e=>{
+  if(!e)return false;
+  // A Material Icons checkbox exposes its state through the ligature
+  // itself. Never infer checked/unchecked from the neighboring label.
+  if(isMaterialCheckbox(e))return normalize(e.textContent)==='check_box';
+  return !!(e.checked||e.control?.checked||e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.getAttribute('aria-pressed')==='true'||/^(checked|on|active|selected)$/.test(e.getAttribute('data-state')||'')||/\b(selected|active|checked)\b/.test(String(e.className))||e.querySelector('input:checked,[aria-checked="true"]'));
+ };
  const selectNative=(s,o)=>{s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));return s.value===o.value};
  const gradeCompany=s=>new RegExp('^(?:'+(grader==='BGS'?'BGS|BECKETT(?: GRADING SERVICES)?':grader)+')$','i').test(normalize(s));
  const setInput=(e,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
  const sameGrade=e=>/^(?:same grade(?:\s+only)?|show sales from this grade only)$/i.test(txt(e)||label(e));
- function sameGradeControl(root=document){
-  const standard=unique(nodes('label,input[type="checkbox"],[role="checkbox"],button,[role="button"],[role="radio"]',root).filter(sameGrade));
-  if(standard)return standard;
-  // Vue can render its checkbox as a custom div or Material Icons glyph.
-  // Look only inside the small wrapper of the exact on-screen grade label.
-  const words=unique(nodes('label,div,span,p',root).filter(e=>/^show sales from this grade only$/i.test(txt(e))));
-  if(!words)return null;
-  let e=words;
-  for(let i=0;e&&root.contains(e)&&i<5;i++,e=e.parentElement){
-   if(txt(e).length>100)break;
-   const checkbox=unique(nodes('input[type="checkbox"],[role="checkbox"]',e));
-   if(checkbox)return checkbox;
-   const icon=unique(nodes('i.material-icons,span.material-icons',e).filter(k=>/^(?:check_box|check_box_outline_blank|check|done)$/i.test(normalize(k.textContent))));
-   if(icon)return icon;
-   if(e.matches('[class*="checkbox" i]')||e.querySelector('[class*="checkbox" i]'))return e;
+ function materialGradeCheckbox(root){
+  // Actual authenticated UI markup: <i class="icon material-icons icon
+  // active">check_box</i>. Find that glyph FIRST, before any label, even
+  // if the label is only a text node or the form is nested in the dialog.
+  let scope=root;
+  for(let i=0;scope&&scope!==document.body&&i<7;i++,scope=scope.parentElement){
+   const t=txt(scope);
+   if(t.length>700)break;
+   if(!/show sales from this grade only/i.test(t))continue;
+   const icons=[...scope.querySelectorAll('i.material-icons,span.material-icons,i.material-icons-outlined,span.material-icons-outlined')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&isMaterialCheckbox(e));
+   if(icons.length===1)return icons[0];
   }
   return null;
+ }
+ function sameGradeControl(root=document){
+  const actual=materialGradeCheckbox(root);
+  if(actual)return actual;
+  const standard=unique(nodes('label,input[type="checkbox"],[role="checkbox"],button,[role="button"],[role="radio"]',root).filter(sameGrade));
+  return standard||null;
  }
  function matchingRoot(input){
   const dialog=input.closest('[role="dialog"],dialog,form');
@@ -164,25 +173,42 @@ export async function readCardLadder({cert,grader}){
   }
   if(!chosen)return failure('grader_control','The requested grading company could not be confirmed.');
   setInput(input,cert);
+  // Give Vue's input/checkbox state a moment to settle after setting cert.
+  await sleep(300);
   let exact=false;
   for(const s of nodes('select',root)){
    const o=[...s.options].find(o=>/^same grade(?: only)?$/i.test(normalize(o.textContent)));
    if(o){exact=selectNative(s,o);break}
   }
-  if(!exact){const control=sameGradeControl(root);if(control){if(!selectState(control))click(control);exact=!!await waitFor(()=>selectState(sameGradeControl(root)),3000)}}
+  const material=materialGradeCheckbox(root);
+  if(material){
+   // NEVER click a checked box. If it is off, click the exact glyph once
+   // and require its visible text to change from blank to check_box.
+   if(!selectState(material))click(material);
+   exact=!!await waitFor(()=>selectState(materialGradeCheckbox(root)),3500);
+   if(!exact)return failure('same_grade_control','Card Ladder\'s grade-only checkbox could not be enabled. No search was submitted.');
+  }else if(!exact){
+   const control=sameGradeControl(root);
+   if(control){if(!selectState(control))click(control);exact=!!await waitFor(()=>selectState(sameGradeControl(root)),3000)}
+  }
   const submit=await waitFor(()=>unique(controls(root).filter(e=>!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&/^(search|search cert(?:ification)?(?: number)?|lookup|look up|find card|go|submit)$/i.test(txt(e)||label(e)))),5000);
   if(!submit)return failure('submit_control','The certificate-search submit control could not be identified or enabled.');
   if(input.value.trim()!==cert)return failure('cert_input','The certificate value did not match the requested number.');
+  if(material){
+   const recheck=materialGradeCheckbox(root);
+   if(!recheck||!selectState(recheck))return failure('same_grade_control','Card Ladder grade-only checkbox changed before submission. No mixed-grade search was submitted.');
+   exact=true;
+  }
   const previousProfile=profileSummary(),previousUrl=location.href;
   click(submit);
   await sleep(1100);
-  if(!exact){
-   const control=await waitFor(()=>sameGradeControl(),8000);
-   if(control){if(!selectState(control))click(control);await sleep(600);exact=!!selectState(sameGradeControl())}
-  }
-  if(!exact)return failure('same_grade','Card Ladder did not confirm the Same Grade filter. No unmatched prices were imported.');
-  // Require a new profile produced by the certificate submission, not a
-  // leftover prior query. The exact-grade checkbox was verified above.
+  // The checkbox is removed as soon as the cert-search dialog closes.
+  // Do not try to locate or click it on the result page. The current
+  // Card Ladder UI proves the restriction with its Grade, Grader and
+  // Profile filter summary, which is stronger than an icon's CSS state.
+  // Require a new profile produced by this certificate submission, not
+  // a stale query. Old layouts without that summary still need the
+  // checkbox to have been verified in the dialog.
   const confirmedProfile=await waitFor(()=>{
    if(visible(root)&&certInput())return null;
    const p=profileSummary();
@@ -192,7 +218,8 @@ export async function readCardLadder({cert,grader}){
    const heading=nodes('h1,h2,h3,[role="heading"]').map(txt).find(t=>new RegExp('(?:cert(?:ification)?(?: number)?|#)\\s*[:#]?\\s*'+cert.replace(/[-]/g,'\\-')+'\\b','i').test(t));
    return heading?{legacy:true}:null;
   },16000);
-  if(!confirmedProfile)return failure('cert_match','Card Ladder did not display a new certificate-derived profile with the requested grader. No prices were imported.');
+  if(!confirmedProfile)return failure('cert_match','Card Ladder did not display a new certificate-derived profile with an explicit Grade and the requested Grader. No prices were imported.');
+  if(confirmedProfile.legacy&&!exact)return failure('same_grade','Card Ladder did not display an exact-grade filter or confirm its grade-only checkbox. No prices were imported.');
 
   const money=s=>{const m=String(s).match(/(?:US\s*)?\$\s*([0-9][\d,]*(?:\.\d{1,2})?)(?!\d)/);return m?Number(m[1].replace(/,/g,'')):null};
   const date=s=>{const m=String(s).match(/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/i);if(!m)return null;const d=new Date(m[0]);return isNaN(d)?null:d.toISOString().slice(0,10)};
@@ -203,7 +230,7 @@ export async function readCardLadder({cert,grader}){
    // Use visible sale rows only, with individually rendered prices, dates, and grades.
    const standard=nodes('tr,[role="row"],article,[data-testid*="sale" i],[class*="sale-card" i],[class*="sale-row" i],[class*="sales-card" i],[class*="sale-item" i]');
    const labeled=nodes('div,a,li').filter(e=>{const t=txt(e);return t.length<700&&/\bDate Sold\b/i.test(t)&&/\bPrice\b/i.test(t)&&/\b(?:Fixed Price|Best Offer|Auction)\b/i.test(t)});
-   const rows=[...new Set([...standard,...labeled])];
+   const rows=[...new Set([...standard,...labeled])].sort((a,b)=>a===b?0:a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
    const candidates=rows.map(e=>({e,t:txt(e)})).filter(({t})=>t.length<700&&t.length>15&&date(t)&&money(t)>0&&gradeMatch(t)&&!/(asking price|listed for|active listing|buy now)/i.test(t)&&((t.match(/\$/g)||[]).length===1));
    return candidates.filter(x=>!candidates.some(y=>x!==y&&x.e.contains(y.e)));
   };
