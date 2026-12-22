@@ -14,6 +14,23 @@ test('browser reads rendered exact-grade sale rows and refuses mixed grades',asy
  try{const page=await browser.newPage();
  const fixture=grade=>`<button id="open">#</button><div id="root"></div><script>document.getElementById('open').onclick=()=>{document.getElementById('root').innerHTML='<form><input placeholder="Certification number"><select><option>PSA</option><option>CGC</option></select><select><option>All grades</option><option>Same Grade</option></select><button type="button" id="search">Search</button></form>';document.getElementById('search').onclick=()=>{document.getElementById('root').innerHTML='<h2>Cert #00123456</h2><h3>2024 Test card PSA 10</h3><div>CL Value $105</div><article>2024 Test card PSA 10 Nov 3, 2026 $120</article><article>2024 Test card PSA ${grade} Nov 2, 2026 $100</article><article>2024 Test card PSA 10 Nov 1, 2026 $80</article>'}}</script>`;
  await page.setContent(fixture('10'));const r=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(r.ok,true,JSON.stringify(r));assert.deepEqual(r.comps.map(c=>c.price),[120,100,80]);assert.equal(r.cardLadderValue,105);
+ // Current Sales History layout: icon-only control within the listing-title
+ // input and a distinct filters button immediately outside.
+ const liveLayout=fixture('10').replace('<button id="open">#</button>',`<div><input placeholder="Search" /><div style="display:flex;align-items:center;width:560px;height:48px"><input placeholder="Search listing titles" style="width:520px;height:40px"><button id="open" style="width:36px;height:40px"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/><line x1="11" y1="3" x2="7" y2="21"/><line x1="17" y1="3" x2="13" y2="21"/></svg></button></div><button aria-label="Filters">Filters</button></div>`);
+ await page.setContent(liveLayout);const iconResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(iconResult.ok,true,JSON.stringify(iconResult));assert.equal(iconResult.comps.length,3);
+ const unnamedLayout=liveLayout.replace(/<line[^>]*\/>/g,'<path d="M5 5L18 18"/>');
+ await page.setContent(unnamedLayout);const geomResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(geomResult.ok,true,JSON.stringify(geomResult));
+ // Match the signed-in modal labels shown by the user, including the
+ // checked same-grade-only checkbox and a preselected grading company.
+ const observedModal=unnamedLayout.replace('<input placeholder="Certification number"><select><option>PSA</option><option>CGC</option></select><select><option>All grades</option><option>Same Grade</option></select><button type="button" id="search">Search</button>','<h2>SEARCH SALES BY CERT #</h2><label>Cert #<input placeholder="63444200"></label><button type="button" role="combobox" aria-label="Grader">PSA</button><label><input type="checkbox" checked>Show sales from this grade only</label><button type="button" id="search">Submit</button>');
+ await page.setContent(observedModal);const modalResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(modalResult.ok,true,JSON.stringify(modalResult));assert.equal(modalResult.sameGrade,true);
+ // Result layout in the signed-in screenshot: no cert heading; a new
+ // Grade/Grader/Profile filter summary and labeled sale list items.
+ const observedResults=observedModal.replace('<h2>Cert #00123456</h2><h3>2024 Test card PSA 10</h3><div>CL Value $105</div>','<div>Grade: 10, Grader: PSA, Profile: 2024 Test card (Pop 123)</div><div>CL Value $105</div>').replace(/<article>(.*?) Nov (\d), 2026 \$([0-9]+)<\/article>/g,'<div><div>$1</div><div>Date Sold <strong>Nov $2, 2026</strong></div><div>Type Auction</div><div>Price <strong>$$$3</strong></div></div>');
+ await page.setContent(observedResults);const profileResult=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(profileResult.ok,true,JSON.stringify(profileResult));assert.equal(profileResult.card.label,'2024 Test card');assert.equal(profileResult.cardLadderValue,105);assert.deepEqual(profileResult.comps.map(c=>c.price),[120,100,80]);
+
+
+
  await page.setContent(fixture('9'));const wrong=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(wrong.code,'mixed_grade');
  await page.setContent('<input type="password">');const login=await page.evaluate(readCardLadder,{cert:'00123456',grader:'PSA'});assert.equal(login.code,'login_required');
  }finally{await browser.close()}

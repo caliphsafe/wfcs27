@@ -17,10 +17,13 @@
  }
  const message=t=>{$('companion-status').textContent=t};
  async function ping(){
-  const r=await request('ping',{},1500);installed=!!r?.ok;
-  message(installed?'Chrome companion installed. Connect Card Ladder once, then scan or enter a certificate.':'Install the Chrome companion on this computer, then reload the scanner.');
+  const r=await request('ping',{},1500);
+  const v=String(r?.version||'').split('.').map(Number);
+  installed=!!r?.ok&&(v[0]>1||v[0]===1&&(v[1]>0||v[1]===0&&v[2]>=1));
+  message(installed?'Chrome companion '+r.version+' installed. Connect Card Ladder once, then scan or enter a certificate.':r?.ok?'Update required: download Chrome companion 1.0.1, replace its files, and click Reload on chrome://extensions. Then refresh this page.':'Install the Chrome companion on this computer, then reload the scanner.');
   $('companion-connect').disabled=!installed;
   $('companion-install').hidden=installed;
+  $('companion-install').textContent=r?.ok&&!installed?'DOWNLOAD COMPANION UPDATE':'DOWNLOAD CHROME COMPANION';
   return installed;
  }
  async function connect(){

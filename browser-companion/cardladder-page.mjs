@@ -17,53 +17,148 @@ export async function readCardLadder({cert,grader}){
  };
  async function waitFor(fn,ms=12000){const until=Date.now()+ms;while(Date.now()<until){const blocked=gate();if(blocked)throw blocked;const v=fn();if(v)return v;await sleep(250)}return null}
  const isInput=e=>!['hidden','password','checkbox','radio','submit'].includes(e.type);
- const certInput=()=>unique(nodes('input').filter(e=>isInput(e)&&/cert(?:ification|ificate)?(?:\s|_|-)*(?:number|no|#|id)?/i.test(label(e))));
- const selectState=e=>e&&(e.checked||e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.getAttribute('aria-pressed')==='true'||/^(checked|on|active|selected)$/.test(e.getAttribute('data-state')||'')||/\b(selected|active|checked)\b/.test(String(e.className))||e.querySelector('input:checked'));
+ const certInput=()=>{
+  const named=unique(nodes('input').filter(e=>isInput(e)&&/cert(?:ification|ificate)?(?:\s|_|-)*(?:number|no|#|id)?/i.test(label(e))));
+  if(named)return named;
+  const heading=unique(nodes('h1,h2,h3,h4,[role="heading"],div,span').filter(e=>/^search sales by cert #$/i.test(txt(e))));
+  if(!heading)return null;
+  let dialog=heading.closest('[role="dialog"],dialog,form')||heading.parentElement;
+  for(let i=0;dialog&&i<5;i++,dialog=dialog.parentElement){
+   const inputs=nodes('input',dialog).filter(e=>isInput(e)&&!/^search(?: listing titles)?$/i.test(e.placeholder||''));
+   if(inputs.length===1&&nodes('button,[role="button"]',dialog).some(e=>/^submit$/i.test(txt(e))))return inputs[0];
+  }
+  return null;
+ };
+ // Card Ladder's Sales History search has a small, icon-only # control inside
+ // the "Search listing titles" field. Its SVG is often marked aria-hidden.
+ const iconWords=e=>[e,...e.querySelectorAll('svg,use,svg title,i,span')].slice(0,20).map(n=>[n.getAttribute('aria-label'),n.getAttribute('title'),n.getAttribute('data-tooltip'),n.getAttribute('data-testid'),n.getAttribute('data-icon'),n.getAttribute('class'),n.getAttribute('href'),n.getAttribute('xlink:href'),n.tagName.toLowerCase()==='title'?txt(n):''].filter(Boolean).join(' ')).join(' ');
+ const hashIcon=e=>/(?:^|[\s_:-])(?:hash(?:tag)?|number-sign|numbericon|tagicon|cert(?:ification)?-?(?:search|number|icon)?)(?:$|[\s_:-])/i.test(iconWords(e))||
+  [...e.querySelectorAll('svg')].some(svg=>{
+   const lines=[...svg.querySelectorAll('line')].map(l=>({dx:Math.abs(Number(l.getAttribute('x2'))-Number(l.getAttribute('x1'))),dy:Math.abs(Number(l.getAttribute('y2'))-Number(l.getAttribute('y1')))}));
+   return lines.length===4&&lines.filter(l=>l.dx>l.dy*3).length===2&&lines.filter(l=>l.dy>l.dx*2).length===2;
+  });
+ const searchField=()=>unique(nodes('input').filter(e=>isInput(e)&&/^search listing titles$/i.test(normalize(e.getAttribute('placeholder')||e.getAttribute('aria-label')||''))));
+ const clickTarget=e=>e.closest('button,[role="button"],[tabindex]:not([tabindex="-1"]),[onclick],a,[aria-haspopup]')||e;
+ const click=e=>{if(typeof e.click==='function')e.click();else e.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}))};
+ function certTrigger(){
+  const explicit=unique(controls().filter(e=>/^(?:#|search by cert(?:ification)?(?: number| #)?|cert(?:ification)?(?: number| #)? search|search certificate(?: number)?)$/i.test(txt(e)||label(e))||/search by cert|cert(?:ification)? number search/i.test(e.getAttribute('aria-label')||e.getAttribute('title')||'')));
+  if(explicit)return explicit;
+  const field=searchField();if(!field)return null;
+  const f=field.getBoundingClientRect();
+  // Examine nearby small controls, including non-button SVGs, but only around
+  // the right edge of the exact Sales History field. The separate filter icon
+  // is outside this field and is never an unlabeled fallback target.
+  let wrapper=field.parentElement;
+  for(let i=0;wrapper&&i<5;i++,wrapper=wrapper.parentElement){
+   const w=wrapper.getBoundingClientRect();
+   if(w.width>f.width+85||w.height>Math.max(96,f.height+35))break;
+   const candidates=[...new Set([...wrapper.querySelectorAll('button,[role="button"],[tabindex]:not([tabindex="-1"]),[onclick],a,[aria-haspopup],svg,i,[title]')].filter(e=>e!==field&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(clickTarget))].filter(e=>{
+    if(e===field||e.contains(field)||e.disabled)return false;
+    const r=e.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;
+    return r.width>=8&&r.width<=70&&r.height>=8&&r.height<=70&&Math.abs(cy-(f.top+f.bottom)/2)<=24&&cx>=f.right-64&&cx<=f.right+48;
+   });
+   const hash=unique(candidates.filter(e=>txt(e)==='#'||hashIcon(e)||/cert(?:ification)?(?: number| #)?/i.test(label(e))));
+   if(hash)return hash;
+   // The official UI places the # inside the listing-title input's border.
+   // Only use geometry when the candidate is unique and inside that small
+   // wrapper, not the adjacent filters button. Its modal must still verify.
+   const end=unique(candidates.filter(e=>{const r=e.getBoundingClientRect(),cx=(r.left+r.right)/2;return cx>=w.right-36&&cx<=w.right-3&&w.width>=f.width&&w.width<=f.width+65&&!/filter|search|clear|close|reset|settings|sliders/i.test(label(e)+' '+iconWords(e))}));
+   if(end&&w.width>=100)return end;
+  }
+  return null;
+ }
+ const selectState=e=>e&&(e.checked||e.control?.checked||e.getAttribute('aria-checked')==='true'||e.getAttribute('aria-selected')==='true'||e.getAttribute('aria-pressed')==='true'||/^(checked|on|active|selected)$/.test(e.getAttribute('data-state')||'')||/\b(selected|active|checked)\b/.test(String(e.className))||e.querySelector('input:checked,[aria-checked="true"]'));
  const selectNative=(s,o)=>{s.value=o.value;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));return s.value===o.value};
  const gradeCompany=s=>new RegExp('^(?:'+(grader==='BGS'?'BGS|BECKETT(?: GRADING SERVICES)?':grader)+')$','i').test(normalize(s));
  const setInput=(e,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
- const sameGrade=e=>/^same grade(?:\s+only)?$/i.test(txt(e)||label(e));
+ const sameGrade=e=>/^(?:same grade(?:\s+only)?|show sales from this grade only)$/i.test(txt(e)||label(e));
+ const sameGradeControl=(root=document)=>unique(nodes('label,input[type="checkbox"],[role="checkbox"],button,[role="button"],[role="radio"]',root).filter(sameGrade));
+ function matchingRoot(input){
+  const dialog=input.closest('[role="dialog"],dialog,form');
+  if(dialog)return dialog;
+  let e=input.parentElement;
+  for(let i=0;e&&i<7;i++,e=e.parentElement){
+   if(nodes('button,[role="button"]',e).some(x=>/^submit$/i.test(txt(x)))&&/grader/i.test(txt(e)))return e;
+  }
+  return null;
+ }
+ // The actual cert search result is a profile + grade + grader filter
+ // summary. It does not include the original certification number.
+ function profileSummary(){
+  const matches=nodes('div,p,span,a,[role="heading"],h1,h2,h3').map(e=>({e,t:txt(e)})).filter(({t})=>t.length<=360&&/Grade:\s*(?:10|[1-9](?:\.5)?),?\s*Grader:\s*(?:PSA|CGC|BGS|SGC|Beckett),?\s*Profile:/i.test(t)&&!/(CL Value|Date Sold|Fixed Price|Best Offer|Auction)/i.test(t));
+  const minimal=matches.filter(x=>!matches.some(y=>x!==y&&x.e.contains(y.e)));
+  const results=minimal.map(({t})=>{
+   const m=t.match(/Grade:\s*(10|[1-9](?:\.5)?),?\s*Grader:\s*(PSA|CGC|BGS|SGC|Beckett),?\s*Profile:\s*(.+)$/i);
+   if(!m)return null;
+   const title=m[3].replace(/\s*\(Pop\s*[\d,]+\).*$/i,'').replace(/\s*[×✕]$/,'').trim();
+   const company=m[2].toUpperCase()==='BECKETT'?'BGS':m[2].toUpperCase();
+   return title.length>5&&title.length<=220?{grade:m[1],grader:company,title}:null;
+  }).filter(Boolean);
+  const distinct=[...new Map(results.map(x=>[JSON.stringify(x),x])).values()];
+  return distinct.length===1?distinct[0]:null;
+ }
  try{
   if(gate())return gate();
   let input=certInput();
   if(!input){
-   const trigger=await waitFor(()=>unique(controls().filter(e=>/^(?:#|search by cert(?:ification)?(?: number)?|cert(?:ification)?(?: number)? search|search certificate(?: number)?)$/i.test(txt(e)||label(e))||/search by cert|cert(?:ification)? number search/i.test(e.getAttribute('aria-label')||e.getAttribute('title')||''))));
-   if(!trigger)return failure('cert_control','The Card Ladder certificate search (#) could not be identified. No prices were read.');
-   trigger.click();
+   const trigger=await waitFor(certTrigger,18000);
+   if(!trigger)return failure('cert_control','The Card Ladder # icon beside Search listing titles could not be verified. No prices were read.');
+   click(trigger);
    input=await waitFor(certInput);
   }
   if(!input)return failure('cert_input','The certificate number input could not be verified.');
-  const root=input.closest('[role="dialog"],dialog,form')||input.parentElement.parentElement.parentElement;
+  const root=matchingRoot(input);
+  if(!root)return failure('cert_dialog','The Card Ladder certificate search dialog could not be verified.');
   let chosen=false;
   for(const s of nodes('select',root)){
    const o=[...s.options].find(o=>gradeCompany(o.textContent));
    if(o){chosen=selectNative(s,o);break}
   }
   if(!chosen){
-   let button=unique(controls(root).filter(e=>gradeCompany(txt(e)||label(e))));
-   if(!button){
-    const open=unique(controls(root).filter(e=>e.getAttribute('role')==='combobox'||/^(grading company|grader|select grader|select grading company|PSA|CGC|BGS|SGC)$/i.test(txt(e))));
-    if(open){open.click();await sleep(250);button=unique(controls().filter(e=>gradeCompany(txt(e)||label(e))&&e!==open));}
+   const dropdown=()=>unique(controls(root).filter(e=>e.getAttribute('role')==='combobox'||/^(grader|grading company|select grader|select grading company|PSA|CGC|BGS|SGC)$/i.test(txt(e))));
+   let open=dropdown();
+   if(open){
+    const selected=()=>{const e=dropdown();return e&&gradeCompany(txt(e)||e.value||'')};
+    if(selected())chosen=true;
+    else{
+     click(open);
+     const option=await waitFor(()=>unique(nodes('[role="option"],[role="menuitem"],li,button,[role="button"]').filter(e=>e!==open&&gradeCompany(txt(e)||label(e)))),5000);
+     if(option){click(option);chosen=!!await waitFor(selected,3000)}
+    }
    }
-   if(button){button.click();chosen=true}
   }
-  if(!chosen)return failure('grader_control','The requested grading company could not be selected safely.');
+  if(!chosen)return failure('grader_control','The requested grading company could not be confirmed.');
   setInput(input,cert);
   let exact=false;
   for(const s of nodes('select',root)){
    const o=[...s.options].find(o=>/^same grade(?: only)?$/i.test(normalize(o.textContent)));
    if(o){exact=selectNative(s,o);break}
   }
-  if(!exact){const control=unique(controls(root).filter(sameGrade));if(control){if(!selectState(control))control.click();exact=!!selectState(control);}}
-  const submit=unique(controls(root).filter(e=>/^(search|search cert(?:ification)?(?: number)?|lookup|look up|find card|go|submit)$/i.test(txt(e)||label(e))));
-  if(!submit)return failure('submit_control','The certificate-search submit control could not be identified.');
-  submit.click();
+  if(!exact){const control=sameGradeControl(root);if(control){if(!selectState(control))click(control);exact=!!await waitFor(()=>selectState(sameGradeControl(root)),3000)}}
+  const submit=await waitFor(()=>unique(controls(root).filter(e=>!e.disabled&&e.getAttribute('aria-disabled')!=='true'&&/^(search|search cert(?:ification)?(?: number)?|lookup|look up|find card|go|submit)$/i.test(txt(e)||label(e)))),5000);
+  if(!submit)return failure('submit_control','The certificate-search submit control could not be identified or enabled.');
+  if(input.value.trim()!==cert)return failure('cert_input','The certificate value did not match the requested number.');
+  const previousProfile=profileSummary(),previousUrl=location.href;
+  click(submit);
   await sleep(1100);
   if(!exact){
-   const control=await waitFor(()=>unique(controls().filter(sameGrade)),8000);
-   if(control){if(!selectState(control))control.click();await sleep(600);exact=!!selectState(control)}
+   const control=await waitFor(()=>sameGradeControl(),8000);
+   if(control){if(!selectState(control))click(control);await sleep(600);exact=!!selectState(sameGradeControl())}
   }
   if(!exact)return failure('same_grade','Card Ladder did not confirm the Same Grade filter. No unmatched prices were imported.');
+  // Require a new profile produced by the certificate submission, not a
+  // leftover prior query. The exact-grade checkbox was verified above.
+  const confirmedProfile=await waitFor(()=>{
+   if(visible(root)&&certInput())return null;
+   const p=profileSummary();
+   if(p&&p.grader===grader&&(location.href!==previousUrl||JSON.stringify(p)!==JSON.stringify(previousProfile)))return p;
+   // Keep support for older Card Ladder layouts that explicitly expose
+   // the original certificate and matching grade instead of a filter chip.
+   const heading=nodes('h1,h2,h3,[role="heading"]').map(txt).find(t=>new RegExp('(?:cert(?:ification)?(?: number)?|#)\\s*[:#]?\\s*'+cert.replace(/[-]/g,'\\-')+'\\b','i').test(t));
+   return heading?{legacy:true}:null;
+  },16000);
+  if(!confirmedProfile)return failure('cert_match','Card Ladder did not display a new certificate-derived profile with the requested grader. No prices were imported.');
+
   const money=s=>{const m=String(s).match(/(?:US\s*)?\$\s*([0-9][\d,]*(?:\.\d{1,2})?)(?!\d)/);return m?Number(m[1].replace(/,/g,'')):null};
   const date=s=>{const m=String(s).match(/\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{4}\b/i);if(!m)return null;const d=new Date(m[0]);return isNaN(d)?null:d.toISOString().slice(0,10)};
   const gradeMatch=s=>normalize(s).match(new RegExp('\\b'+(grader==='BGS'?'(?:BGS|Beckett)':grader)+'\\s*(?:[A-Z -]{0,25}\\s)?(10|[1-9](?:\\.5)?)\\b','i'));
@@ -71,28 +166,33 @@ export async function readCardLadder({cert,grader}){
    const body=txt(document.body);
    if(/no (?:matching )?(?:sales|results|cards) found|no results/i.test(body))return {empty:true};
    // Use visible sale rows only, with individually rendered prices, dates, and grades.
-   const rows=nodes('tr,[role="row"],article,[data-testid*="sale" i],[class*="sale-card" i],[class*="sale-row" i],[class*="sales-card" i],[class*="sale-item" i]');
+   const standard=nodes('tr,[role="row"],article,[data-testid*="sale" i],[class*="sale-card" i],[class*="sale-row" i],[class*="sales-card" i],[class*="sale-item" i]');
+   const labeled=nodes('div,a,li').filter(e=>{const t=txt(e);return t.length<700&&/\bDate Sold\b/i.test(t)&&/\bPrice\b/i.test(t)&&/\b(?:Fixed Price|Best Offer|Auction)\b/i.test(t)});
+   const rows=[...new Set([...standard,...labeled])];
    const candidates=rows.map(e=>({e,t:txt(e)})).filter(({t})=>t.length<700&&t.length>15&&date(t)&&money(t)>0&&gradeMatch(t)&&!/(asking price|listed for|active listing|buy now)/i.test(t)&&((t.match(/\$/g)||[]).length===1));
    return candidates.filter(x=>!candidates.some(y=>x!==y&&x.e.contains(y.e)));
   };
   const found=await waitFor(()=>{const a=collect();return a.empty||a.length?a:null},18000);
   if(found?.empty)return failure('not_found','No matching Card Ladder sale records were returned.');
   if(!found?.length)return failure('sale_rows','Card Ladder returned no individually verifiable dated sale rows. No prices were imported.');
-  // Require evidence of the searched certification and grade in the result context, not merely an input value.
-  const context=nodes('h1,h2,h3,[role="heading"],[class*="cert-result" i],[class*="card-title" i],[class*="card-name" i],[class*="card-detail" i],[class*="search-summary" i]').filter(e=>!found.some(r=>r.e.contains(e))).map(txt).filter(Boolean);
-  const certContext=context.find(t=>t.includes(cert))||nodes('span,p,strong').map(txt).find(t=>t.length<220&&new RegExp('(?:cert(?:ification)?(?: number)?|#)\\s*[:#]?\\s*'+cert.replace(/[-]/g,'\\-')+'\\b','i').test(t));
-  if(!certContext)return failure('cert_match','The displayed results did not explicitly identify the searched certification number.');
-  const gradeContext=context.find(t=>gradeMatch(t))||certContext;
-  const gm=gradeMatch(gradeContext);
-  if(!gm)return failure('grade_match','The matched card grade could not be verified.');
-  const grade=grader+' '+gm[1];
-  let title=context.find(t=>t.length>10&&t.length<220&&gradeMatch(t)&&!/^sales history|^search|^cert/i.test(t));
-  if(!title)title=context.find(t=>t.length>12&&t.length<180&&/\b(?:19|20)\d{2}\b/.test(t)&&!date(t));
-  if(!title)return failure('card_match','The matched card title could not be verified.');
+  // New Card Ladder layout confirms cert-derived Grade / Grader / Profile.
+  // Old layouts must still show the requested cert and card heading.
+  let grade,title;
+  if(!confirmedProfile.legacy){grade=grader+' '+confirmedProfile.grade;title=confirmedProfile.title;}
+  else{
+   const context=nodes('h1,h2,h3,[role="heading"],[class*="cert-result" i],[class*="card-title" i],[class*="card-name" i],[class*="card-detail" i],[class*="search-summary" i]').filter(e=>!found.some(r=>r.e.contains(e))).map(txt).filter(Boolean);
+   const gradeContext=context.find(t=>gradeMatch(t));
+   const gm=gradeMatch(gradeContext);
+   if(!gm)return failure('grade_match','The matched card grade could not be verified.');
+   grade=grader+' '+gm[1];
+   title=context.find(t=>t.length>10&&t.length<220&&gradeMatch(t)&&!/^sales history|^search|^cert/i.test(t));
+   if(!title)title=context.find(t=>t.length>12&&t.length<180&&/\b(?:19|20)\d{2}\b/.test(t)&&!date(t));
+   if(!title)return failure('card_match','The matched card title could not be verified.');
+  }
   // The UI must show exact-grade records and newest-first ordering. Never substitute other grades.
   const comps=[];const seen=new Set();
   for(const {e,t} of found){
-   if(gradeMatch(t)?.[1]!==gm[1])return failure('mixed_grade','Card Ladder displayed a different grade among the sales.');
+   if(gradeMatch(t)?.[1]!==grade.slice(grader.length+1))return failure('mixed_grade','Card Ladder displayed a different grade among the sales.');
    const price=money(t),d=date(t);
    const link=nodes('a[href]',e).map(a=>a.href).find(h=>{try{return new URL(h).origin==='https://app.cardladder.com'&&!/\/sales-history\/?$/.test(new URL(h).pathname)}catch{return false}})||null;
    const key=link||d+'|'+price+'|'+t;
@@ -100,7 +200,7 @@ export async function readCardLadder({cert,grader}){
    comps.push({price,date:d,grade,platform:'Recorded sale',url:link});
   }
   if(comps.some((c,i)=>i>0&&c.date>comps[i-1].date))return failure('sale_order','The visible sales were not newest first. No prices were imported.');
-  const valueLabels=nodes('span,p,strong,div').filter(e=>/^(card ladder value|cl value)\s*:?\s*(?:US\s*)?\$[\d,.]+$/i.test(txt(e)));
+  const valueLabels=nodes('span,p,strong,div').filter(e=>/^(card ladder value|cl value)\s*:?\s*(?:US\s*)?\$[\d,.]+\s*\??$/i.test(txt(e)));
   const values=[...new Set(valueLabels.map(e=>money(txt(e))).filter(x=>x>0))];
   return {ok:true,cert,grader,card:{label:title,grade},sameGrade:true,comps:comps.slice(0,3),cardLadderValue:values.length===1?values[0]:null,profileUrl:location.href};
  }catch(e){return e?.code?e:failure('page_error','The Card Ladder interface could not be read safely. No prices were imported.')}

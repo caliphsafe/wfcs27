@@ -10,3 +10,6 @@
 8. The owner must connect the Google Sheet receiver once using [the setup guide](../scripts/GOOGLE-SHEETS.md).
 
 The extension uses your Chrome session; it never reads or stores Card Ladder passwords or cookies. If Card Ladder expires the session, sign in again. No mobile Chrome support. The extension is intended for authorized, individual user-triggered lookups, not bulk scraping. This first release must be tested with the actual signed-in Card Ladder layout.
+
+## Updating an installed companion
+Download the current ZIP from https://wfcs27.vercel.app/scan/downloads/waterfront-card-companion.zip. Extract it and replace the contents of the original unpacked extension folder (the folder containing manifest.json). Open chrome://extensions, click Reload on Waterfront Card Shop Companion, and refresh the scanner. The scanner displays the installed version. Version 1.0.1 recognizes the current listing-title cert icon, grade-only checkbox, profile filter and sale-row layout.
