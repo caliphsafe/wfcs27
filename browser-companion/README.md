@@ -1,0 +1,12 @@
+# Waterfront Card Shop Chrome companion
+## Install once on each desktop Chrome profile
+1. Download the ZIP from the private scanner's Download Chrome Companion button.
+2. Extract the ZIP to a permanent folder on your computer.
+3. Open chrome://extensions in desktop Chrome, enable Developer mode, and select Load unpacked.
+4. Select the extracted folder containing manifest.json. Keep this folder on your computer.
+5. Open https://waterfrontcard.com/scan and sign in to the staff scanner. Reload if already open.
+6. Click Connect Card Ladder. Sign in normally on the official Card Ladder tab with your authorized Pro account. Complete any verification on Card Ladder. Return to the scanner.
+7. Enter a certification number or scan a card. Click Get Card Comps for manual entry. The extension opens the official sales history, runs a certificate search, verifies same-grade records, and returns to the scanner. A failed verification or unrecognized layout never produces invented pricing.
+8. The owner must connect the Google Sheet receiver once using [the setup guide](../scripts/GOOGLE-SHEETS.md).
+
+The extension uses your Chrome session; it never reads or stores Card Ladder passwords or cookies. If Card Ladder expires the session, sign in again. No mobile Chrome support. The extension is intended for authorized, individual user-triggered lookups, not bulk scraping. This first release must be tested with the actual signed-in Card Ladder layout.

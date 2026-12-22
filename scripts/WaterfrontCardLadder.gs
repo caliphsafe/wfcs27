@@ -1,95 +1,67 @@
-/**
- * Waterfront Card Shop - private Google Sheet cert lookup.
- * Install on a client-owned sheet: Extensions > Apps Script.
- * Run setupWaterfront once, authorize, then enter cert numbers in column A.
- * Client owns this spreadsheet. No Gmail or Card Ladder password is stored here.
- */
+/** Private, write-only receiver for the staff scanner's Chrome companion. */
 const WFCS_TAB='Card Ladder';
-const WFCS_ENDPOINT='https://wfcs27.vercel.app/api/sheet-lookup';
 const WFCS_HEADERS=['Certification number','Grader','Status','Card','Grade','Card Ladder value','Comp 1','Comp 1 date','Comp 2','Comp 2 date','Comp 3','Comp 3 date','Average comp','Comp count','Source','Checked at (UTC)','Card Ladder link','Details'];
-const WFCS_MAX_BATCH=2;
+const WFCS_SOURCE='Card Ladder Pro (browser companion)';
 function onOpen(){
- SpreadsheetApp.getUi().createMenu('Card Ladder')
- .addItem('Connect private lookup','setupWaterfront')
- .addItem('Retry selected rows','retryWaterfrontSelection')
- .addToUi();
+ SpreadsheetApp.getUi().createMenu('Card Ladder').addItem('Connect scanner receiver','setupCompanionReceiver').addToUi();
 }
-function setupWaterfront(){
+function setupWaterfront(){setupCompanionReceiver()}
+function digestKey(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(b=>('0'+(b&255).toString(16)).slice(-2)).join('')}
+function setupCompanionReceiver(){
  const ui=SpreadsheetApp.getUi(),ss=SpreadsheetApp.getActive();
- const p=ui.prompt('Connect Card Ladder','Paste the private Google Sheet key from the Waterfront staff scanner. Do not enter your Card Ladder or Gmail password.',ui.ButtonSet.OK_CANCEL);
- if(p.getSelectedButton()!==ui.Button.OK)return;
- const token=p.getResponseText().trim();
- if(!/^[a-f0-9]{64}$/i.test(token)){ui.alert('The private sheet key is invalid.');return}
- let sheet=ss.getSheetByName(WFCS_TAB);
- if(!sheet)sheet=ss.insertSheet(WFCS_TAB);
- if(sheet.getLastRow()===0){
-  sheet.getRange(1,1,1,WFCS_HEADERS.length).setValues([WFCS_HEADERS]).setFontWeight('bold').setBackground('#0C1A2C').setFontColor('#ffffff');
- }else if(sheet.getRange(1,1,1,WFCS_HEADERS.length).getDisplayValues()[0].join('|')!==WFCS_HEADERS.join('|')){
-  ui.alert('A tab named Card Ladder already contains other data. Rename that tab, then try setup again. Nothing was overwritten.');return;
+ let token=PropertiesService.getUserProperties().getProperty('WFCS_PRIVATE_SHEET_KEY');
+ if(!token||!/^[a-f0-9]{64}$/i.test(token)){
+  const p=ui.prompt('Connect private scanner','Paste the private Google Sheet key from /scan. Do not enter a Gmail or Card Ladder password.',ui.ButtonSet.OK_CANCEL);
+  if(p.getSelectedButton()!==ui.Button.OK)return;
+  token=p.getResponseText().trim();
  }
- sheet.setFrozenRows(1);sheet.setColumnWidth(1,165);sheet.setColumnWidth(2,80);sheet.setColumnWidth(3,150);sheet.setColumnWidth(4,325);sheet.setColumnWidth(18,350);
- const rows=Math.max(1,sheet.getMaxRows()-1);
- sheet.getRange(2,1,rows,1).setNumberFormat('@');
- sheet.getRange(2,2,rows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['PSA','CGC','BGS','SGC'],true).setAllowInvalid(false).build());
- [6,7,9,11,13].forEach(c=>sheet.getRange(2,c,rows,1).setNumberFormat('$#,##0.00'));
- PropertiesService.getUserProperties().setProperty('WFCS_PRIVATE_SHEET_KEY',token);
+ if(!/^[a-f0-9]{64}$/i.test(token)){ui.alert('Invalid private key.');return}
+ let s=ss.getSheetByName(WFCS_TAB)||ss.insertSheet(WFCS_TAB);
+ if(s.getLastRow()===0)s.getRange(1,1,1,WFCS_HEADERS.length).setValues([WFCS_HEADERS]).setFontWeight('bold').setBackground('#0C1A2C').setFontColor('#ffffff');
+ else if(s.getRange(1,1,1,WFCS_HEADERS.length).getDisplayValues()[0].join('|')!==WFCS_HEADERS.join('|')){ui.alert('The Card Ladder tab contains different columns. Rename the tab first; no data was overwritten.');return}
+ s.setFrozenRows(1);s.setColumnWidth(1,165);s.setColumnWidth(2,80);s.setColumnWidth(3,160);s.setColumnWidth(4,325);s.setColumnWidth(18,350);
+ s.getRange(2,1,s.getMaxRows()-1,1).setNumberFormat('@');
+ [6,7,9,11,13].forEach(c=>s.getRange(2,c,s.getMaxRows()-1,1).setNumberFormat('$#,##0.00'));
+ PropertiesService.getScriptProperties().setProperties({WFCS_SPREADSHEET_ID:ss.getId(),WFCS_RECEIVER_KEY_HASH:digestKey(token)});
  ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='waterfrontEdited').forEach(t=>ScriptApp.deleteTrigger(t));
- ScriptApp.newTrigger('waterfrontEdited').forSpreadsheet(ss).onEdit().create();
- ss.setActiveSheet(sheet);
- ui.alert('Connected. Enter a certification number in column A. PSA is the default if the grader is blank. Status will show whether Card Ladder returned verified results.');
+ ss.setActiveSheet(s);ui.alert('Receiver configured. Deploy this script as a web app, executing as Me, accessible to Anyone. Connect its /exec URL to the scanner. Start lookups from /scan.');
 }
-function waterfrontEdited(e){
- if(!e||!e.range)return;
- const r=e.range,s=r.getSheet();
- if(s.getName()!==WFCS_TAB||r.getColumn()>2||r.getLastRow()<2)return;
- const start=Math.max(2,r.getRow()),end=r.getLastRow();
- runWaterfrontRows(s,start,Math.min(end,start+WFCS_MAX_BATCH-1),false);
- if(end>=start+WFCS_MAX_BATCH)s.getRange(start+WFCS_MAX_BATCH,3,end-start-WFCS_MAX_BATCH+1,1).setValue('Pending: select rows and retry');
-}
-function retryWaterfrontSelection(){
- const r=SpreadsheetApp.getActiveRange();
- if(!r||r.getSheet().getName()!==WFCS_TAB||r.getLastRow()<2)return;
- const first=Math.max(2,r.getRow());
- runWaterfrontRows(r.getSheet(),first,Math.min(r.getLastRow(),first+WFCS_MAX_BATCH-1),true);
- if(r.getLastRow()>=first+WFCS_MAX_BATCH)SpreadsheetApp.getUi().alert('Processed the first '+WFCS_MAX_BATCH+' selected rows. Select the next group to retry.');
-}
-function runWaterfrontRows(sheet,start,end,refresh){
- const lock=LockService.getDocumentLock();
- if(!lock.tryLock(1000)){
-  sheet.getRange(start,3,end-start+1,1).setValue('Pending: retry selected rows');return;
- }
+function jsonReply(obj){return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON)}
+function safeSheetText(v){const s=String(v==null?'':v).slice(0,350);return /^[=+\-@\t\r]/.test(s)?"'"+s:s}
+function amount(v){return typeof v==='number'&&isFinite(v)&&v>0&&v<1e9?v:''}
+function tokenMatches(a,b){if(typeof b!=='string'||a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0}
+function doPost(e){
+ let b;
+ try{b=JSON.parse(e.postData.contents)}catch(err){return jsonReply({ok:false})}
+ const p=PropertiesService.getScriptProperties();
+ if(typeof b.token!=='string'||!/^[a-f0-9]{64}$/i.test(b.token)||!tokenMatches(digestKey(b.token),p.getProperty('WFCS_RECEIVER_KEY_HASH')))return jsonReply({ok:false});
+ const cert=String(b.cert||''),grader=String(b.grader||'');
+ if(!/^[a-z0-9-]{5,24}$/i.test(cert)||!['PSA','CGC','BGS','SGC'].includes(grader)||!['pending','failure','result'].includes(b.action))return jsonReply({ok:false});
+ const d=b.result;
+ if(b.action==='result'&&(!d||d.cert!==cert||d.grader!==grader||d.source!==WFCS_SOURCE||d.valueSource!=='cardladder'||d.isFallback!==false||!d.card||typeof d.card.label!=='string'||!new RegExp('^'+grader+' (?:10|[1-9](?:\\.5)?)$').test(d.card.grade)||!Array.isArray(d.comps)||d.comps.length<1||d.comps.length>3||d.comps.some(c=>!amount(c.price)||!/^\d{4}-\d{2}-\d{2}$/.test(c.date))))return jsonReply({ok:false});
+ const lock=LockService.getScriptLock();
+ if(!lock.tryLock(15000))return jsonReply({ok:false});
  try{
-  const token=PropertiesService.getUserProperties().getProperty('WFCS_PRIVATE_SHEET_KEY');
-  // Keep automatic batches small; even large pastes must not lose inputs.
-  for(let row=start;row<=end;row++){
-   const input=sheet.getRange(row,1,1,2).getDisplayValues()[0];
-   const cert=String(input[0]).trim(),grader=(String(input[1]).trim()||'PSA').toUpperCase();
-   const output=sheet.getRange(row,3,1,WFCS_HEADERS.length-2);
-   output.clearContent();
-   if(!cert)continue;
-   if(!/^[a-z0-9-]{5,24}$/i.test(cert)||!['PSA','CGC','BGS','SGC'].includes(grader)){
-    output.getCell(1,1).setValue('Invalid certification or grader');continue;
-   }
-   if(!token){output.getCell(1,1).setValue('Not connected');continue}
-   if(!input[1])sheet.getRange(row,2).setValue(grader);
-   output.getCell(1,1).setValue('Looking up...');
-   SpreadsheetApp.flush();
-   let result,status,details='';
-   try{
-    const response=UrlFetchApp.fetch(WFCS_ENDPOINT,{method:'post',contentType:'application/json',headers:{Authorization:'Bearer '+token},payload:JSON.stringify({cert:cert,grader:grader,refresh:refresh}),muteHttpExceptions:true});
-    const data=JSON.parse(response.getContentText());
-    if(response.getResponseCode()!==200)throw new Error(data.error||'Lookup failed');
-    if(data.valueSource!=='cardladder'||data.isFallback!==false||data.source!=='Card Ladder Pro (direct)'||String(data.cert)!==cert||data.grader!==grader)throw new Error('Unverified or mismatched result');
-    result=data;status=data.completeness==='complete'?'Complete':'Partial Card Ladder data';
-    if(data.dataStatus==='cached')status+=' (cached)';
-   }catch(err){status='Pending - retry';details=String(err.message||'Lookup did not complete').slice(0,220)}
-   const current=sheet.getRange(row,1,1,2).getDisplayValues()[0];
-   if(String(current[0]).trim()!==cert||(String(current[1]).trim()||'PSA').toUpperCase()!==grader)continue;
-   const d=result||{},c=d.comps||[];
-   const values=[status,safeSheetText(d.card&&d.card.label),safeSheetText(d.card&&d.card.grade),sheetNumber(d.cardLadderValue),sheetNumber(c[0]&&c[0].price),safeSheetText(c[0]&&c[0].date),sheetNumber(c[1]&&c[1].price),safeSheetText(c[1]&&c[1].date),sheetNumber(c[2]&&c[2].price),safeSheetText(c[2]&&c[2].date),sheetNumber(d.averageComp),sheetNumber(d.averageCount),safeSheetText(d.source),safeSheetText(d.retrievedAt||new Date().toISOString()),safeSheetText(d.profileUrl||'https://app.cardladder.com/sales-history'),safeSheetText(details)];
-   output.setValues([values]);
+  const s=SpreadsheetApp.openById(p.getProperty('WFCS_SPREADSHEET_ID')).getSheetByName(WFCS_TAB);
+  if(!s||s.getRange(1,1,1,WFCS_HEADERS.length).getDisplayValues()[0].join('|')!==WFCS_HEADERS.join('|'))return jsonReply({ok:false});
+  const rows=s.getLastRow()>1?s.getRange(2,1,s.getLastRow()-1,2).getDisplayValues():[];
+  const index=rows.findIndex(r=>r[0].trim().toUpperCase()===cert.toUpperCase()&&(r[1].trim().toUpperCase()||'PSA')===grader);
+  const row=index>=0?index+2:s.getLastRow()+1;
+  if(row>s.getMaxRows())s.insertRowsAfter(s.getMaxRows(),1);
+  s.getRange(row,1).setNumberFormat('@').setValue(safeSheetText(cert));
+  s.getRange(row,2).setValue(grader);
+  if(b.action!=='result'){
+   const existing=s.getRange(row,4,1,12).getDisplayValues()[0].some(Boolean);
+   s.getRange(row,3).setValue(b.action==='pending'?'Looking up…':'Pending - retry');
+   s.getRange(row,18).setValue(safeSheetText((existing?'Earlier results retained. ':'')+(b.detail||'Lookup requested from scanner.')));
+  }else{
+   const c=d.comps,avg=Math.round(c.reduce((a,x)=>a+x.price,0)/c.length*100)/100;
+   const data=[d.completeness==='complete'?'Complete':'Partial Card Ladder data',safeSheetText(d.card.label),safeSheetText(d.card.grade),amount(d.cardLadderValue),amount(c[0]?.price),safeSheetText(c[0]?.date),amount(c[1]?.price),safeSheetText(c[1]?.date),amount(c[2]?.price),safeSheetText(c[2]?.date),avg,c.length,WFCS_SOURCE,new Date().toISOString(),safeSheetText(/^https:\/\/app\.cardladder\.com\//.test(d.profileUrl||'')?d.profileUrl:''),''];
+   s.getRange(row,3,1,data.length).setValues([data]);
+   [6,7,9,11,13].forEach(col=>s.getRange(row,col).setNumberFormat('$#,##0.00'));
   }
- }finally{lock.releaseLock()}
+  SpreadsheetApp.flush();
+  return jsonReply({ok:true,row:row});
+ }catch(err){return jsonReply({ok:false})}
+ finally{lock.releaseLock()}
 }
-function safeSheetText(value){const s=String(value==null?'':value);return /^[=+\-@\t\r]/.test(s)?"'"+s:s}
-function sheetNumber(value){return typeof value==='number'&&isFinite(value)?value:''}

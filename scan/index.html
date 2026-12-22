@@ -11,8 +11,8 @@
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/scan/scan.css">
   <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-v12.js?v=13"></script>
-  <script defer src="/scan/scan-worksheet.js?v=13"></script>
+  <script defer src="/scan/scan-companion.js?v=1"></script>
+  <script defer src="/scan/scan-v12.js?v=14"></script>
   <script defer src="/scan/scan-sheet.js"></script>
 </head>
 <body class="scan-page">
@@ -55,14 +55,20 @@
             <div id="process-steps" class="scan-process-steps">PHOTO RECEIVED • BARCODE • CERTIFICATE • SALES</div>
             <div id="process-actions" class="scan-process-actions" hidden>
               <button type="button" class="scan-button" id="process-retry-pricing" hidden>RETRY CARD LADDER</button><button type="button" class="scan-button" id="process-retry">RETRY LIVE SCAN</button><button type="button" class="scan-button scan-button--alt" id="process-manual">ENTER CERT MANUALLY</button>
-              <a href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer" class="scan-button scan-button--alt">OPEN CARD LADDER ↗</a>
-<button type="button" class="scan-button scan-button--alt" id="process-copy-cert" disabled>COPY CERT</button>
+              <button type="button" id="process-connect" class="scan-button scan-button--alt">CONNECT CARD LADDER</button>
+<button type="button" class="scan-button scan-button--alt" id="process-copy-cert" disabled hidden style="display:none">COPY CERT</button>
 <button type="button" class="scan-button scan-button--alt" id="process-close">CLOSE</button>
             </div>
           </div>
         </section>
         <div class="scan-workspace-head"><div><span class="scan-kicker">PRIVATE STAFF DASHBOARD</span><h2>THE SCAN <span>STATION.</span></h2></div><span class="scan-only-tag">STAFF USE / NOT PUBLIC</span></div>
-        <div class="scan-layout">
+        <section class="scan-card scan-ledger" style="margin-bottom:16px" aria-label="Card Ladder connection">
+<div class="scan-kicker">CARD LADDER CONNECTION</div><h3>Connect your account</h3>
+<p id="companion-status" role="status" aria-live="polite">Checking Chrome companion…</p>
+<div class="scan-ledger-controls"><a id="companion-install" class="scan-button" href="/scan/downloads/waterfront-card-companion.zip" download>DOWNLOAD CHROME COMPANION</a><button type="button" id="companion-connect" class="scan-button scan-button--alt" disabled>CONNECT CARD LADDER</button></div>
+<p><a href="https://github.com/caliphsafe/wfcs27/blob/main/browser-companion/README.md" target="_blank" rel="noopener noreferrer">One-time installation guide</a></p>
+<p id="sheet-sync-message" role="status" aria-live="polite">Checking Google Sheet connection…</p><button type="button" id="sheet-sync-retry" class="scan-button scan-button--alt" hidden>RETRY GOOGLE SHEET SAVE</button>
+</section><div class="scan-layout">
           <section class="scan-card scan-input-panel" aria-labelledby="input-heading">
             <div class="scan-card__heading"><span class="scan-step">01</span><div><div class="scan-kicker">THE INPUT</div><h3 id="input-heading">Scan a card</h3></div></div>
             <p class="scan-mobile-lead">Point your camera at a graded card's barcode, or upload a photo.</p>
@@ -85,7 +91,7 @@
             <p class="scan-sample">REFERENCE CARDS: <button type="button" id="sample">PSA 108883373 / PALDEAN WOOPER</button> <button type="button" id="sample-giratina">PSA 76348579 / GIRATINA V</button></p>
             </div>
             </details>
-            <div id="official-lookup" class="scan-official-lookup">
+            <div id="official-lookup" hidden style="display:none" class="scan-official-lookup">
  <div class="scan-official-head"><span class="scan-kicker">CARD LADDER ACCOUNT SEARCH</span><strong>LOOK UP THE CERT DIRECTLY</strong></div>
  <p>If no valuation is returned, search your Card Ladder account directly using the certification number. Sign in on Card Ladder itself; staff credentials are never entered here.</p>
  <div id="official-identified" class="scan-official-identified" hidden>DETECTED CERT <strong id="official-cert-label"></strong></div>
@@ -96,31 +102,10 @@
  </div>
  <p class="scan-official-help">On Card Ladder Sales History, tap <b>#</b>, choose the grader and paste the cert. The direct lookup uses the authorized Card Ladder Pro account. If no verified match is available, no other prices will be shown.</p>
 </div>
-<section id="scan-ledger" class="scan-card scan-ledger" aria-labelledby="scan-ledger-title">
-  <div class="scan-kicker">STAFF SCAN WORKSHEET</div><h3 id="scan-ledger-title">SAVE YOUR SCANS</h3>
-  <p class="scan-ledger-intro">Every scan is saved in this browser. Verified Card Ladder results populate the worksheet; you can review them and export your saved scans.</p>
-  <p id="ledger-selected" class="scan-ledger-selected" role="status">Scan or enter a cert to start a worksheet row.</p>
-  <a id="ledger-open-card" href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer" class="scan-button scan-button--alt scan-ledger-link">OPEN CARD LADDER ↗</a>
-  <form id="ledger-form" autocomplete="off">
-    <div class="scan-ledger-grid">
-      <label>CARD NAME<input type="text" id="ledger-name" maxlength="180" placeholder="Card name, set and variation"></label>
-      <label>CARD LADDER VALUE<input type="number" min="0" step=".01" id="ledger-value" placeholder="$"></label>
-      <label>1ST COMP<input type="number" min="0" step=".01" id="ledger-comp1" placeholder="$"></label>
-      <label>2ND COMP<input type="number" min="0" step=".01" id="ledger-comp2" placeholder="$"></label>
-      <label>3RD COMP<input type="number" min="0" step=".01" id="ledger-comp3" placeholder="$"></label>
-      <label>AVERAGE COMP<output id="ledger-average">—</output></label>
-    </div>
-    <div class="scan-ledger-controls">
-      <button type="submit" id="ledger-save" class="scan-button" disabled>SAVE VERIFIED VALUES</button>
-      <button type="button" id="ledger-export" class="scan-button scan-button--alt">EXPORT ALL SCANS CSV</button>
-    </div>
-  </form>
-  <div class="scan-ledger-controls"><button type="button" class="scan-button scan-button--alt" id="sheet-connect">CONNECT PRIVATE GOOGLE SHEET</button></div>
+<details class="scan-manual"><summary>Google Sheet setup</summary><div class="scan-manual-body">  <div class="scan-ledger-controls"><button type="button" class="scan-button scan-button--alt" id="sheet-connect">CONNECT PRIVATE GOOGLE SHEET</button></div>
   <div id="sheet-pairing" hidden><p>Copy the private key into the client’s Google Sheet during the one-time setup. Keep the key private.</p><div class="scan-password-row"><input id="sheet-key" type="password" readonly aria-label="Private sheet key" autocomplete="off"><button type="button" class="scan-button" id="sheet-copy">COPY KEY</button></div><p><a href="https://github.com/caliphsafe/wfcs27/blob/main/scripts/GOOGLE-SHEETS.md" target="_blank" rel="noopener noreferrer">Google Sheet setup guide</a></p></div>
   <p id="sheet-status" role="status" class="scan-ledger-message"></p>
-  <p id="ledger-message" class="scan-ledger-message" role="status"></p>
-  <div id="ledger-entries" class="scan-ledger-entries"></div>
-</section>
+</div></details>
 <p id="status" role="status" aria-live="polite" class="scan-message">Ready to scan. Values are only shown when returned by the live data provider.</p>
           </section>
           <section class="scan-results" id="scan-results" aria-label="Card comps" tabindex="-1"><div id="results-notice" class="scan-results-notice" hidden role="status" aria-live="polite"></div><div id="source-banner" class="scan-source-banner" hidden aria-live="polite"></div><button type="button" id="refresh-comps" class="scan-refresh" hidden>REFRESH LIVE COMPS <span aria-hidden="true">↻</span></button>
@@ -130,7 +115,7 @@
             <a href="#input-heading" class="scan-rescan-link"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 5.5"/><path d="M4 4v7h7"/></svg> SCAN ANOTHER CARD</a>
           </section>
         </div>
-        <div class="scan-disclaimer">CARD LADDER DATA ONLY • DIRECT CARD LADDER PRO ACCESS • SAVED PRICES ARE NOT LIVE • VERIFY SALES BEFORE QUOTING</div>
+        <div class="scan-disclaimer">CARD LADDER DATA ONLY • CARD LADDER PRO BROWSER COMPANION • VERIFY SALES BEFORE QUOTING</div>
       </div>
     </div>
   </main>

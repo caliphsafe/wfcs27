@@ -27,12 +27,12 @@ test('private sheet endpoint refuses anonymous pricing and pairing',async()=>{
  const h=require('../api/sheet-lookup');const a=res();await h({method:'POST',headers:{},body:{cert:'00123456'}},a);assert.equal(a.statusCode,401);
  const b=res();await h({method:'POST',headers:{},body:{action:'pair'}},b);assert.equal(b.statusCode,401);
 });
-test('staff-only pairing generates a scoped key; bad cert is refused before provider',async()=>{
+test('staff-only pairing generates a scoped key; deprecated server lookups are refused',async()=>{
  process.env.WFCS_SCAN_PASSWORD='fixture-only';process.env.WFCS_SCAN_SESSION_SECRET='test-fixture-no-real-secret-0123456789';
  const h=require('../api/sheet-lookup');const a=res();
  await h({method:'POST',headers:{cookie:'wfcs_scan_session='+S.mint()},body:{action:'pair'}},a);
  assert.equal(a.statusCode,200);assert.match(a.body.token,/^[a-f0-9]{64}$/);
- const b=res();await h({method:'POST',headers:{authorization:'Bearer '+a.body.token},body:{cert:'1',grader:'psa'}},b);assert.equal(b.statusCode,400);assert.equal(b.body.code,'invalid_cert');
+ const b=res();await h({method:'POST',headers:{authorization:'Bearer '+a.body.token},body:{cert:'1',grader:'psa'}},b);assert.equal(b.statusCode,409);assert.equal(b.body.code,'companion_required');
  delete process.env.WFCS_SCAN_PASSWORD;delete process.env.WFCS_SCAN_SESSION_SECRET;
 });
 test('login locator matches the observed Card Ladder form and waits for delayed rendering',async()=>{
