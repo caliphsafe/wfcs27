@@ -35,3 +35,16 @@ test('staff-only pairing generates a scoped key; bad cert is refused before prov
  const b=res();await h({method:'POST',headers:{authorization:'Bearer '+a.body.token},body:{cert:'1',grader:'psa'}},b);assert.equal(b.statusCode,400);assert.equal(b.body.code,'invalid_cert');
  delete process.env.WFCS_SCAN_PASSWORD;delete process.env.WFCS_SCAN_SESSION_SECRET;
 });
+test('login locator matches the observed Card Ladder form and waits for delayed rendering',async()=>{
+ const {default:chromium}=await import('@sparticuz/chromium');
+ const {chromium:pw}=await import('playwright-core');
+ const {loginControls}=require('../lib/cardladder-direct.cjs');
+ const browser=await pw.launch({args:chromium.args,executablePath:await chromium.executablePath(),headless:true});
+ try{
+  const page=await browser.newPage();
+  await page.setContent('<h1>LOGIN</h1><main></main><script>setTimeout(()=>{document.querySelector("main").innerHTML=\'<form><input type="email" name="email" id="email"><input type="password" name="password" id="password"><button type="button">visibility</button><button type="submit">Submit</button></form>\'},500)</script>');
+  const controls=await loginControls(page,3000);
+  assert.ok(controls);assert.equal(await controls.email.getAttribute('id'),'email');assert.equal(await controls.password.getAttribute('id'),'password');assert.equal(await controls.submit.getAttribute('type'),'submit');
+  await page.setContent('<h1>Loading</h1>');assert.equal(await loginControls(page,100),null);
+ }finally{await browser.close()}
+});
