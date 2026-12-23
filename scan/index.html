@@ -2,124 +2,140 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0C1A2C">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <title>Card Comp Lab | Waterfront Card Shop Staff</title>
-  <meta name="description" content="Waterfront Card Shop staff-only graded card scanner and sold comp checker.">
+  <title>Card Comp Lab | Waterfront Card Shop</title>
+  <meta name="description" content="Private Waterfront Card Shop Card Ladder valuation workspace.">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/scan/scan.css">
-  <script defer src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script defer src="/scan/scan-companion.js?v=7"></script>
-  <script defer src="/scan/scan-v12.js?v=14"></script>
+  <link rel="stylesheet" href="/scan/desktop.css?v=1">
+  <script defer src="/scan/scan-companion.js?v=8"></script>
   <script defer src="/scan/scan-sheet.js"></script>
+  <script defer src="/scan/desktop.js?v=1"></script>
 </head>
-<body class="scan-page">
+<body>
   <a class="skip-link" href="#scan-main">Skip to content</a>
-  <header class="site-header"><div class="container bar">
-    <a class="brand" href="/" aria-label="Waterfront Card Shop home">
-      <img src="/assets/logo-420.webp" alt="" width="96" height="120">
-      <span class="scan-desktop-brand"><span class="brand__name">Waterfront</span><span class="brand__sub">Card Shop</span></span>
-    </a>
-    <div class="scan-mobile-brand" aria-label="Card Comp Lab"><strong>CARD COMP LAB</strong><small>WATERFRONT STAFF</small></div>
-    <div class="scan-nav"><span class="scan-staff-chip">STAFF TOOL</span><a href="/" class="scan-home">Storefront</a><button type="button" id="logout" class="scan-logout" hidden>Sign out</button></div>
-  </div></header>
-  <main id="scan-main">
-    <section class="scan-mast"><div class="container scan-mast__grid">
-      <div><div class="scan-kicker"><span class="scan-dot"></span> WATERFRONT CARD SHOP / THE COLLECTOR'S COUNTER</div>
-        <h1>THE CARD <span>COMP LAB.</span></h1>
-        <p>SCAN A SLAB. CHECK THE MARKET. MAKE THE CALL.</p>
-        <div class="scan-pills"><b>PSA</b><b>CGC</b><b>BGS</b><b>SGC</b><b>3 RECENT SALES</b></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/assets/logo-420.webp" alt="Waterfront Card Shop" width="48" height="55">
+        <div class="brand-name"><strong>Card Comp Lab</strong><span>Waterfront Card Shop</span></div>
       </div>
-      <div class="scan-hero-card" aria-hidden="true"><div class="scan-hero-card__top">WATERFRONT / VERIFIED SALES</div><div class="scan-hero-card__art"><svg viewBox="0 0 240 135" role="presentation"><path d="M12 17V118 M24 17V118 M31 17V118 M43 17V118 M62 17V118 M72 17V118 M80 17V118 M100 17V118 M107 17V118 M121 17V118 M133 17V118 M145 17V118 M163 17V118 M174 17V118 M182 17V118 M197 17V118 M207 17V118 M225 17V118" stroke="currentColor" stroke-width="5"/></svg></div><strong>01 / 02 / 03</strong><small>SCAN + PRICE + COMPARE</small></div>
-    </div></section>
-    <div class="container scan-content">
-      <section id="gate" class="scan-gate scan-card" aria-label="Staff sign in">
-        <div class="scan-gate__graphic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="13" y="29" width="38" height="29" rx="6" fill="#FFF0D3" stroke="#0C1A2C" stroke-width="4"/><path d="M21 29v-8a11 11 0 0 1 22 0v8" stroke="#0C1A2C" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="41" r="4" fill="#07565D"/><path d="M32 44v6" stroke="#07565D" stroke-width="4" stroke-linecap="round"/></svg></div>
-        <div class="scan-kicker">AUTHORIZED ACCESS ONLY</div>
-        <h2>STAFF <span>CHECK-IN.</span></h2>
-        <p>This is a private tool for Waterfront Card Shop. Enter the staff password to open the scanner.</p>
-        <form id="login-form" autocomplete="off"><label for="password">ACCESS PASSWORD</label><div class="scan-password-row"><input id="password" type="password" placeholder="Enter staff password" required autocomplete="current-password"><button type="submit" class="scan-button">ENTER LAB <span aria-hidden="true">↗</span></button></div></form>
-        <div id="login-status" class="scan-message" role="status" aria-live="polite">Checking staff session…</div>
-      </section>
-
-      <div id="workspace" hidden>
-        <section id="processing-screen" class="scan-process-screen" aria-label="Scan processing" hidden>
-          <div class="scan-process-card" role="status" aria-live="polite">
-            <div class="scan-process-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><rect x="7" y="10" width="50" height="44" rx="8" stroke="currentColor" stroke-width="4"/><path d="M18 28h28M18 37h28M18 19h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="47" r="11" fill="#F5BE42" stroke="#0C1A2C" stroke-width="3"/><path d="m39 47 3 3 6-7" stroke="#0C1A2C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-            <span id="process-label" class="scan-kicker">READING YOUR CARD</span>
-            <h2 id="process-title">Processing...</h2>
-            <p id="process-detail">Checking the barcode and certification label.</p>
-            <div class="scan-process-track" aria-hidden="true"><div id="process-bar"></div></div>
-            <div id="process-steps" class="scan-process-steps">PHOTO RECEIVED • BARCODE • CERTIFICATE • SALES</div>
-            <div id="process-actions" class="scan-process-actions" hidden>
-              <button type="button" class="scan-button" id="process-retry-pricing" hidden>RETRY CARD LADDER</button><button type="button" class="scan-button" id="process-retry">RETRY LIVE SCAN</button><button type="button" class="scan-button scan-button--alt" id="process-manual">ENTER CERT MANUALLY</button>
-              <button type="button" id="process-connect" class="scan-button scan-button--alt">CONNECT CARD LADDER</button>
-<button type="button" class="scan-button scan-button--alt" id="process-copy-cert" disabled hidden style="display:none">COPY CERT</button>
-<button type="button" class="scan-button scan-button--alt" id="process-close">CLOSE</button>
-            </div>
-          </div>
-        </section>
-        <div class="scan-workspace-head"><div><span class="scan-kicker">PRIVATE STAFF DASHBOARD</span><h2>THE SCAN <span>STATION.</span></h2></div><span class="scan-only-tag">STAFF USE / NOT PUBLIC</span></div>
-        <section class="scan-card scan-ledger" style="margin-bottom:16px" aria-label="Card Ladder connection">
-<div class="scan-kicker">CARD LADDER CONNECTION</div><h3>Connect your account</h3>
-<p id="companion-status" role="status" aria-live="polite">Checking Chrome companion…</p>
-<div class="scan-ledger-controls"><a id="companion-install" class="scan-button" href="/scan/downloads/waterfront-card-companion.zip?v=1.1.2" download>DOWNLOAD CHROME COMPANION</a><button type="button" id="companion-connect" class="scan-button scan-button--alt" disabled>CONNECT CARD LADDER</button></div>
-<p><a href="https://github.com/caliphsafe/wfcs27/blob/main/browser-companion/README.md" target="_blank" rel="noopener noreferrer">One-time installation guide</a></p>
-<p id="sheet-sync-message" role="status" aria-live="polite">Checking Google Sheet connection…</p><button type="button" id="sheet-sync-retry" class="scan-button scan-button--alt" hidden>RETRY GOOGLE SHEET SAVE</button>
-<div class="scan-ledger-controls"><button type="button" id="sheet-worker-toggle" class="scan-button scan-button--alt" disabled>ENABLE SPREADSHEET LOOKUPS</button></div><p id="sheet-worker-status" role="status" aria-live="polite">Enter certificates directly in the private sheet after enabling its companion once on this computer.</p>
-</section><div class="scan-layout">
-          <section class="scan-card scan-input-panel" aria-labelledby="input-heading">
-            <div class="scan-card__heading"><span class="scan-step">01</span><div><div class="scan-kicker">THE INPUT</div><h3 id="input-heading">Scan a card</h3></div></div>
-            <p class="scan-mobile-lead">Point your camera at a graded card's barcode, or upload a photo.</p>
-            <div class="scan-viewfinder" id="viewfinder"><video id="camera" autoplay muted playsinline aria-label="Camera barcode scanner"></video><div class="scan-viewfinder__idle" id="viewfinder-idle"><svg viewBox="0 0 200 88" aria-hidden="true"><path d="M8 5V80 M20 5V80 M29 5V80 M36 5V80 M51 5V80 M62 5V80 M78 5V80 M86 5V80 M99 5V80 M110 5V80 M123 5V80 M131 5V80 M142 5V80 M157 5V80 M166 5V80 M179 5V80 M192 5V80" stroke="currentColor" stroke-width="4"/></svg><span>LINE UP YOUR SLAB'S BARCODE</span></div><span id="camera-state" class="scan-cam-state">CAMERA OFF</span><div class="scan-reticle" aria-hidden="true"></div></div>
-            <div class="scan-camera-hint" role="status" aria-live="polite" id="camera-hint">Camera off. Start the camera, take a photo, or upload a picture of the PSA label.</div>
-            <div class="scan-action-row scan-action-row--camera">
-   <button id="scan-btn" type="button" class="scan-button scan-button--alt"><span>OPEN CAMERA</span></button>
-   <button id="scan-now-btn" type="button" class="scan-button scan-button--capture" disabled aria-describedby="camera-hint">
-     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 8V5a2 2 0 0 1 2-2h3M15 3h3a2 2 0 0 1 2 2v3M20 16v3a2 2 0 0 1-2 2h-3M9 21H6a2 2 0 0 1-2-2v-3"/><path d="M5 12h14"/></svg>
-     SCAN NOW
-   </button>
- </div>
- <p class="scan-capture-instruction">1. Open camera. &nbsp;2. Center the barcode. &nbsp;3. Tap <strong>SCAN NOW</strong>.</p>
-            <div class="scan-photo-actions"><label class="scan-button scan-button--alt" for="capture">TAKE A PHOTO</label><input id="capture" type="file" accept="image/*" capture="environment" hidden><label class="scan-button scan-button--alt" for="photo">UPLOAD CARD PHOTO</label><input type="file" id="photo" accept="image/*" hidden></div>
-            <div id="upload-received" class="scan-upload-received" hidden><img id="upload-thumb" alt="Preview of selected graded card photo"><div><b id="upload-filename">Image selected</b><span id="upload-hint">PHOTO RECEIVED</span><small>Photo stays on this device and is checked for its barcode or PSA certificate number.</small></div></div>
-            <details id="manual-entry" class="scan-manual" open>
-              <summary><span class="scan-manual-summary-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></span><span class="scan-manual-summary-label">Manual cert lookup<small>PSA • CGC • BGS • SGC</small></span><span class="scan-manual-chevron" aria-hidden="true"></span></summary>
-              <div class="scan-manual-body"><div class="scan-or"><span>OR TYPE IN THE CERT</span></div>
-            <form id="lookup-form" autocomplete="off"><div class="scan-fields"><label>GRADING COMPANY<select id="grader"><option value="psa">PSA</option><option value="cgc">CGC</option><option value="bgs">BGS / BECKETT</option><option value="sgc">SGC</option></select></label><label>CERTIFICATION NUMBER<input id="cert" type="text" maxlength="24" placeholder="e.g. 108883373" spellcheck="false" required></label></div><button type="submit" class="scan-button scan-button--wide" id="lookup-button">GET CARD COMPS <span aria-hidden="true">→</span></button></form>
-            <p class="scan-sample">REFERENCE CARDS: <button type="button" id="sample">PSA 108883373 / PALDEAN WOOPER</button> <button type="button" id="sample-giratina">PSA 76348579 / GIRATINA V</button></p>
-            </div>
-            </details>
-            <div id="official-lookup" hidden style="display:none" class="scan-official-lookup">
- <div class="scan-official-head"><span class="scan-kicker">CARD LADDER ACCOUNT SEARCH</span><strong>LOOK UP THE CERT DIRECTLY</strong></div>
- <p>If no valuation is returned, search your Card Ladder account directly using the certification number. Sign in on Card Ladder itself; staff credentials are never entered here.</p>
- <div id="official-identified" class="scan-official-identified" hidden>DETECTED CERT <strong id="official-cert-label"></strong></div>
- <div class="scan-official-actions">
-  <button type="button" class="scan-button scan-button--alt" id="copy-cert-official" disabled>COPY CERT</button>
-  <a class="scan-button" href="https://app.cardladder.com/sales-history" target="_blank" rel="noopener noreferrer">OPEN CARD LADDER ↗</a>
-  <button type="button" class="scan-button scan-button--alt" id="export-scan-record" disabled>EXPORT SCAN CSV</button>
- </div>
- <p class="scan-official-help">On Card Ladder Sales History, tap <b>#</b>, choose the grader and paste the cert. The direct lookup uses the authorized Card Ladder Pro account. If no verified match is available, no other prices will be shown.</p>
-</div>
-<details class="scan-manual"><summary>Google Sheet setup</summary><div class="scan-manual-body">  <div class="scan-ledger-controls"><button type="button" class="scan-button scan-button--alt" id="sheet-connect">CONNECT PRIVATE GOOGLE SHEET</button></div>
-  <div id="sheet-pairing" hidden><p>Copy the private key into the client’s Google Sheet during the one-time setup. Keep the key private.</p><div class="scan-password-row"><input id="sheet-key" type="password" readonly aria-label="Private sheet key" autocomplete="off"><button type="button" class="scan-button" id="sheet-copy">COPY KEY</button></div><p><a href="https://github.com/caliphsafe/wfcs27/blob/main/scripts/GOOGLE-SHEETS.md" target="_blank" rel="noopener noreferrer">Google Sheet setup guide</a></p></div>
-  <p id="sheet-status" role="status" class="scan-ledger-message"></p>
-</div></details>
-<p id="status" role="status" aria-live="polite" class="scan-message">Ready to scan. Values are only shown when returned by the live data provider.</p>
-          </section>
-          <section class="scan-results" id="scan-results" aria-label="Card comps" tabindex="-1"><div id="results-notice" class="scan-results-notice" hidden role="status" aria-live="polite"></div><div id="source-banner" class="scan-source-banner" hidden aria-live="polite"></div><button type="button" id="refresh-comps" class="scan-refresh" hidden>REFRESH LIVE COMPS <span aria-hidden="true">↻</span></button>
-            <div class="scan-card scan-identity"><div class="scan-card__heading"><span class="scan-step scan-step--blue">02</span><div><div class="scan-kicker">THE MATCH</div><h3>Card identity</h3></div></div><strong id="card-title">YOUR NEXT BIG FIND</strong><p id="card-detail">Scan a card to see the matched title, grading company, grade, and certification number.</p><span id="match-state" class="scan-badge">AWAITING LOOKUP</span></div>
-            <div class="scan-metrics"><article class="scan-card scan-metric scan-metric--yellow"><div class="scan-kicker">CARD LADDER VALUE</div><strong id="cl-value">—</strong><p id="cl-note">Not yet retrieved</p></article><article class="scan-card scan-metric scan-metric--cyan"><div class="scan-kicker">AVERAGE COMP</div><strong id="avg-value">—</strong><p id="avg-note">Average of up to 3 Card Ladder sold comps</p></article></div>
-            <div class="scan-card scan-comps"><div class="scan-card__heading"><span class="scan-step">03</span><div><div class="scan-kicker">THE RECEIPTS</div><h3>Last 3 sold comps</h3></div></div><div id="comps"><div class="scan-comp"><b>01</b><span>FIRST COMP</span><strong>—</strong></div><div class="scan-comp"><b>02</b><span>SECOND COMP</span><strong>—</strong></div><div class="scan-comp"><b>03</b><span>THIRD COMP</span><strong>—</strong></div></div><p id="results-note" class="scan-results-note">Only recorded completed sales count. No invented prices, asking prices, or placeholders are included in the average.</p><div class="scan-action-row"><button id="copy" type="button" class="scan-button scan-button--alt" disabled>COPY REPORT</button><button id="csv" type="button" class="scan-button scan-button--alt" disabled>EXPORT CSV</button></div></div>
-            <a href="#input-heading" class="scan-rescan-link"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 5.5"/><path d="M4 4v7h7"/></svg> SCAN ANOTHER CARD</a>
-          </section>
-        </div>
-        <div class="scan-disclaimer">CARD LADDER DATA ONLY • CARD LADDER PRO BROWSER COMPANION • VERIFY SALES BEFORE QUOTING</div>
+      <div class="topbar-actions">
+        <span class="staff-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Private staff workspace</span>
+        <button id="logout" class="button signout" type="button" hidden>Sign out <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button>
       </div>
     </div>
+  </header>
+  <main id="scan-main" class="page">
+    <section id="gate" class="login panel" aria-label="Staff sign in">
+      <div class="login-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
+      <h1>Staff sign in</h1>
+      <p class="muted">Enter your staff password to access the Card Ladder valuation workspace.</p>
+      <form id="login-form">
+        <label for="password">Staff password</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+        <button type="submit" class="button primary login-button">Sign in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </form>
+      <p id="login-status" class="message" role="status" aria-live="polite">Checking staff session…</p>
+      <p class="login-requirement"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>Desktop Google Chrome required</p>
+    </section>
+    <div id="workspace" hidden>
+      <div class="page-heading">
+        <div>
+          <h1>Card valuation</h1>
+          <p>Find same-grade Card Ladder sales and save the result to your inventory.</p>
+        </div>
+        <div class="source-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>Card Ladder Pro</div>
+      </div>
+      <div class="dashboard">
+        <aside class="sidebar" aria-label="Lookup and settings">
+          <section class="panel lookup-panel" aria-labelledby="input-heading">
+            <div class="panel-heading"><h2 id="input-heading">Find a card</h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg></div>
+            <form id="lookup-form" autocomplete="off">
+              <label for="grader">Grading company</label>
+              <select id="grader"><option value="psa">PSA</option><option value="cgc">CGC</option><option value="bgs">BGS / Beckett</option><option value="sgc">SGC</option></select>
+              <label for="cert">Certification number</label>
+              <input id="cert" type="text" maxlength="24" pattern="[a-zA-Z0-9\-]{5,24}" placeholder="Enter certification number" spellcheck="false" required>
+              <button type="submit" class="button primary lookup-button" id="lookup-button">
+                <svg id="lookup-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+                <span id="lookup-label">Get card comps</span>
+                <span id="lookup-spinner" class="spinner" hidden aria-hidden="true"></span>
+              </button>
+            </form>
+            <p id="status" class="message" role="status" aria-live="polite">Enter a certificate number to begin.</p>
+          </section>
+          <section class="panel settings-panel" aria-labelledby="connection-heading">
+            <div class="panel-heading"><h2 id="connection-heading">Connections</h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 6-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m4 0 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0" transform="translate(1 1)"/></svg></div>
+            <div class="connection-block">
+              <div class="connection-title"><strong>Chrome companion</strong><span id="companion-state" class="connection-state" data-state="neutral">Checking</span></div>
+              <p id="companion-status" class="muted compact" role="status" aria-live="polite">Checking Chrome companion…</p>
+              <a id="companion-install" class="button secondary small full" href="/scan/downloads/waterfront-card-companion.zip?v=1.1.2" download hidden>Download companion</a>
+              <button id="companion-connect" class="button secondary small full" type="button" disabled>Connect Card Ladder <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M8 8h8v8"/></svg></button>
+              <a id="companion-guide" class="text-link compact" href="https://github.com/caliphsafe/wfcs27/blob/main/browser-companion/README.md" target="_blank" rel="noopener noreferrer" hidden>Installation instructions</a>
+            </div>
+            <div class="connection-block">
+              <div class="connection-title"><strong>Google Sheet</strong><span id="sheet-receiver-state" class="connection-state" data-state="neutral">Checking</span></div>
+              <p id="sheet-receiver-status" class="muted compact" role="status">Checking spreadsheet receiver…</p>
+              <div class="connection-title queue-title"><strong>Spreadsheet lookups</strong><span id="sheet-worker-state" class="connection-state" data-state="neutral">Checking</span></div>
+              <p id="sheet-worker-status" class="muted compact" role="status" aria-live="polite">Checking spreadsheet worker…</p>
+              <button id="sheet-worker-toggle" type="button" class="button secondary small full" disabled>Enable spreadsheet lookups</button>
+            </div>
+            <details id="sheet-settings" class="advanced">
+              <summary>Google Sheet setup <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="advanced-content">
+                <p class="muted compact">Only needed when connecting a new private sheet.</p>
+                <button type="button" id="sheet-connect" class="button secondary small full">Get private sheet key</button>
+                <div id="sheet-pairing" hidden>
+                  <label for="sheet-key">Private connection key</label>
+                  <div class="key-row"><input id="sheet-key" type="password" readonly autocomplete="off"><button type="button" class="button secondary small" id="sheet-copy">Copy</button></div>
+                </div>
+                <p id="sheet-status" class="message" role="status"></p>
+                <a class="text-link compact" href="https://github.com/caliphsafe/wfcs27/blob/main/scripts/GOOGLE-SHEETS.md" target="_blank" rel="noopener noreferrer">Sheet setup instructions</a>
+              </div>
+            </details>
+          </section>
+        </aside>
+        <section id="scan-results" class="panel results-panel" aria-labelledby="results-heading" aria-busy="false">
+          <div class="results-header">
+            <h2 id="results-heading">Valuation results</h2>
+            <span id="match-state" class="result-state" data-state="neutral">Awaiting lookup</span>
+          </div>
+          <div class="identity">
+            <h3 id="card-title">No card selected</h3>
+            <p id="card-detail" class="muted">Look up a certification number to view its card details.</p>
+          </div>
+          <div class="metrics">
+            <article class="metric metric-primary">
+              <div class="metric-label">Card Ladder value</div>
+              <strong id="cl-value">—</strong>
+              <p id="cl-note">Not yet retrieved</p>
+            </article>
+            <article class="metric">
+              <div class="metric-label">Average comp</div>
+              <strong id="avg-value">—</strong>
+              <p id="avg-note">Up to 3 completed sales</p>
+            </article>
+          </div>
+          <div class="sales-heading">
+            <h3>Recent sold comps</h3>
+            <span id="sale-count" class="muted compact">Same grade</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Sale</th><th scope="col">Date sold</th><th scope="col" class="amount">Sale price</th><th scope="col" class="sale-source">Source</th></tr></thead>
+              <tbody id="comps"></tbody>
+            </table>
+          </div>
+          <div id="result-note" class="result-note" hidden role="status"></div>
+          <div class="result-footer">
+            <div class="sync-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><p id="sheet-sync-message" role="status" aria-live="polite">Verified lookup results are saved to Google Sheets.</p><button type="button" id="sheet-sync-retry" class="button secondary small" hidden>Retry save</button></div>
+            <p id="results-note" class="muted compact">Sales and valuations are sourced exclusively from Card Ladder Pro.</p>
+          </div>
+        </section>
+      </div>
+      <p class="workspace-footer">Waterfront Card Shop <span>·</span> Private valuation workspace</p>
+    </div>
   </main>
-  <footer class="scan-footer"><div class="container"><a href="/">WATERFRONT CARD SHOP</a><span>752 PURCHASE STREET • NEW BEDFORD, MA</span><span>COLLECTOR'S COUNTER / STAFF ONLY</span></div></footer>
 </body>
 </html>
