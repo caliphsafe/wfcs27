@@ -73,6 +73,25 @@ test('private receiver rejects unauthorized requests and scanner writes remain c
  const s=spreadsheet();assert.equal(s.call({action:'claim',token:'a'.repeat(64)}).ok,false);
  assert.equal(s.call({action:'result',cert:'00123456',grader:'PSA',result:result()}).ok,true);assert.equal(s.get(2,13),100);
 });
+test('inventory reads only visible columns, preserves certification strings and paginates without writing',()=>{
+ const s=spreadsheet();for(let row=2;row<=55;row++){s.set(row,1,'00'+row);s.set(row,2,'PSA');s.set(row,19,'private-queue-id')}
+ const first=s.call({action:'inventory'});assert.equal(first.ok,true);assert.equal(first.rows.length,50);assert.equal(first.rows[0].cells[0],'0055');assert.equal(first.rows[0].cells.length,18);assert.equal(first.nextBefore,6);
+ const second=s.call({action:'inventory',before:first.nextBefore});assert.equal(second.rows.length,4);assert.equal(second.rows.at(-1).cells[0],'002');assert.equal(second.nextBefore,null);assert.equal(s.get(55,19),'private-queue-id');
+ assert.equal(s.call({action:'inventory',token:'a'.repeat(64)}).ok,false);assert.equal(s.call({action:'inventory',before:-1}).ok,false);
+});
+test('staff inventory API rejects anonymous reads and never returns hidden columns or the sheet token',async()=>{
+ const S=require('../lib/scan-security.cjs'),handler=require('../api/scan-import');
+ Object.assign(process.env,{WFCS_SCAN_PASSWORD:'fixture',WFCS_SCAN_SESSION_SECRET:'only-fixture-01234567890123456789012345',WFCS_SHEET_TOKEN:token,WFCS_SHEET_WEBHOOK_URL:'https://script.google.com/macros/s/fixture/exec'});
+ const original=global.fetch;let calls=0;
+ global.fetch=async(_,opts)=>{calls++;const b=JSON.parse(opts.body);assert.equal(b.action,'inventory');assert.equal(b.token,token);assert.equal(b.before,6);return new Response(JSON.stringify({ok:true,rows:[{row:5,cells:['00123456',...Array(17).fill('')]},{row:4,cells:Array(22).fill('secret')}],nextBefore:null,token}),{status:200})};
+ const call=async(headers={},query={inventory:'1',before:'6'})=>{const res={setHeader(){},status(n){this.code=n;return this},json(d){this.body=d;return this}};await handler({method:'GET',headers,query},res);return res};
+ try{
+  assert.equal((await call()).code,401);assert.equal(calls,0);
+  const auth={cookie:'wfcs_scan_session='+S.mint()};
+  assert.equal((await call(auth,{inventory:'1',before:'bad'})).code,400);assert.equal(calls,0);
+  const r=await call(auth);assert.equal(r.code,200);assert.equal(r.body.rows.length,1);assert.equal(r.body.rows[0].cells[0],'00123456');assert.equal(r.body.token,undefined);assert.equal(r.body.rows[0].cells.length,18);
+ }finally{global.fetch=original;for(const k of ['WFCS_SCAN_PASSWORD','WFCS_SCAN_SESSION_SECRET','WFCS_SHEET_TOKEN','WFCS_SHEET_WEBHOOK_URL'])delete process.env[k]}
+});
 test('worker API pairing is staff-only, scoped credential grants only queue actions',async()=>{
  const S=require('../lib/scan-security.cjs'),handler=require('../api/sheet-worker');
  const env=process.env;Object.assign(env,{WFCS_SCAN_PASSWORD:'fixture',WFCS_SCAN_SESSION_SECRET:'only-fixture-01234567890123456789012345',WFCS_SHEET_TOKEN:token,WFCS_SHEET_WEBHOOK_URL:'https://script.google.com/macros/s/fixture/exec'});

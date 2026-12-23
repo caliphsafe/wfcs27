@@ -8,10 +8,11 @@
   <title>Card Comp Lab | Waterfront Card Shop</title>
   <meta name="description" content="Private Waterfront Card Shop Card Ladder valuation workspace.">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/scan/desktop.css?v=1">
-  <script defer src="/scan/scan-companion.js?v=8"></script>
+  <link rel="stylesheet" href="/scan/desktop.css?v=2">
+  <script defer src="/scan/scan-companion.js?v=9"></script>
   <script defer src="/scan/scan-sheet.js"></script>
   <script defer src="/scan/desktop.js?v=1"></script>
+  <script defer src="/scan/inventory.js?v=1"></script>
 </head>
 <body>
   <a class="skip-link" href="#scan-main">Skip to content</a>
@@ -134,6 +135,24 @@
           </div>
         </section>
       </div>
+      <section class="panel inventory-panel" aria-labelledby="inventory-heading">
+        <div class="inventory-header">
+          <div><h2 id="inventory-heading">Card inventory</h2><p class="muted compact">Read-only view of the connected Google Sheet.</p></div>
+          <button type="button" class="button secondary small" id="inventory-refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6m2-13v7h-7"/></svg>Refresh</button>
+        </div>
+        <div class="inventory-message muted" id="inventory-status" role="status" aria-live="polite">Loading spreadsheet…</div>
+        <div class="table-wrap inventory-table" id="inventory-table" hidden>
+          <table>
+            <thead><tr><th>Cert</th><th>Grader / grade</th><th>Card</th><th>Status</th><th class="amount">CL Value</th><th class="amount">Comp 1</th><th class="amount">Comp 2</th><th class="amount">Comp 3</th><th class="amount">Average</th><th>Last checked / source</th><th>Details</th></tr></thead>
+            <tbody id="inventory-rows"></tbody>
+          </table>
+        </div>
+        <div class="inventory-pagination" id="inventory-pagination" hidden>
+          <button type="button" class="button secondary small" id="inventory-prev" disabled>Previous</button>
+          <span id="inventory-page" class="muted compact"></span>
+          <button type="button" class="button secondary small" id="inventory-next" disabled>Next</button>
+        </div>
+      </section>
       <p class="workspace-footer">Waterfront Card Shop <span>·</span> Private valuation workspace</p>
     </div>
   </main>

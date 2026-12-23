@@ -28,7 +28,7 @@ test('desktop workspace supports staff session, certificate lookup, partial/erro
     window.postMessage({channel:'WFCS_COMPANION_RESPONSE',id:m.id,result:response},location.origin);
    });
   },result);
-  const files={'/scan':'index.html','/scan/desktop.css':'desktop.css','/scan/desktop.js':'desktop.js','/scan/scan-companion.js':'scan-companion.js','/scan/scan-sheet.js':'scan-sheet.js'};
+  const files={'/scan':'index.html','/scan/desktop.css':'desktop.css','/scan/desktop.js':'desktop.js','/scan/scan-companion.js':'scan-companion.js','/scan/scan-sheet.js':'scan-sheet.js','/scan/inventory.js':'inventory.js'};
   const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript'};
   await page.route('**/*',async route=>{
    const req=route.request(),u=new URL(req.url());requests.push(u.pathname);
@@ -42,7 +42,13 @@ test('desktop workspace supports staff session, certificate lookup, partial/erro
    }
    if(u.pathname==='/api/scan-import'){
     if(!authenticated)return route.fulfill({status:401,json:{error:'Staff sign-in required.'}});
-    if(req.method()==='GET')return route.fulfill({json:{configured:true}});
+    if(req.method()==='GET'){
+     if(u.searchParams.get('inventory')==='1'){
+      const cells=['00001234','PSA','Complete','Existing inventory card','PSA 10','$105.00','$120.00','2026-11-03','$100.00','2026-11-02','$80.00','2026-11-01','$100.00','3',source,'2026-12-22','https://app.cardladder.com/sales-history',''];
+      return route.fulfill({json:{rows:[{row:2,cells}],nextBefore:null}});
+     }
+     return route.fulfill({json:{configured:true}});
+    }
     const b=req.postDataJSON();lookups.push(b);
     const sheet={ok:!failSave,message:failSave?'Sheet connection temporarily unavailable.':'Saved to Google Sheet.'};
     if(b.action==='failure')return route.fulfill({json:{sheet}});
@@ -62,6 +68,9 @@ test('desktop workspace supports staff session, certificate lookup, partial/erro
   await page.locator('#workspace').waitFor({state:'visible'});
   await page.getByText('Version 1.1.2. Uses your signed-in Card Ladder session.').waitFor();
   await page.getByText('New results are sent to the private sheet.').waitFor();
+  await page.getByText('Existing inventory card',{exact:true}).waitFor();
+  assert.equal(await page.locator('#inventory-rows tr').count(),1);
+  assert.equal(await page.locator('#inventory-rows tr td:first-child').textContent(),'00001234');
   assert.equal(await page.locator('#companion-install').isVisible(),false);
   assert.equal(await page.locator('#sheet-settings').evaluate(e=>e.open),false);
   assert.equal(await page.locator('video,input[type=file],#scan-btn,#sample,#csv,#copy').count(),0);
@@ -104,6 +113,7 @@ test('desktop workspace supports staff session, certificate lookup, partial/erro
   await page.locator('#gate').waitFor({state:'visible'});
   assert.equal(await page.locator('#workspace').isVisible(),false);
   assert.equal(await page.locator('#sheet-key').inputValue(),'');
+  assert.equal(await page.locator('#inventory-rows tr').count(),0);
   assert.equal(requests.some(p=>/scan-v12|zxing|tesseract|scan-worksheet/.test(p)),false);
   assert.deepEqual(errors,[]);
  }finally{await browser.close()}

@@ -65,7 +65,7 @@
  }
  async function sync(payload){
   active=payload;$('sheet-sync-retry').hidden=true;$('sheet-sync-message').textContent='Saving to Google Sheet…';$('sheet-sync-message').dataset.state='neutral';
-  try{const d=await api(payload);if(active===payload){showSheet(d.sheet);if(d.sheet?.ok)active=null}return d}
+  try{const d=await api(payload);if(active===payload){showSheet(d.sheet);if(d.sheet?.ok){active=null;document.dispatchEvent(new CustomEvent('wfcs:inventory-changed'))}}return d}
   catch(e){if(active===payload)showSheet({message:e.message});throw e}
  }
  $('companion-connect').addEventListener('click',connect);

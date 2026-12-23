@@ -139,20 +139,30 @@ function finishJob(s,b,id){
  }
  return {ok:true,row};
 }
+// Read-only, bounded view of the visible inventory columns. Hidden queue
+// columns, the connection token, and other tabs are never returned.
+function inventoryPage(s,b){
+ const last=s.getLastRow(),before=b.before==null?last+1:Number(b.before);
+ if(!Number.isSafeInteger(before)||before<2)return {ok:false};
+ const end=Math.min(last,before-1),start=Math.max(2,end-49);
+ const rows=end>=2?s.getRange(start,1,end-start+1,WFCS_HEADERS.length).getDisplayValues().map((cells,i)=>({row:start+i,cells})).filter(r=>String(r.cells[0]||'').trim()).reverse():[];
+ return {ok:true,rows,nextBefore:start>2?start:null};
+}
 function doPost(e){
  let b;try{b=JSON.parse(e.postData.contents)}catch(err){return jsonReply({ok:false})}
  const p=PropertiesService.getScriptProperties();
  if(typeof b?.token!=='string'||!/^[a-f0-9]{64}$/i.test(b.token)||!tokenMatches(digestKey(b.token),p.getProperty('WFCS_RECEIVER_KEY_HASH')))return jsonReply({ok:false});
- const actions=['pending','failure','result','queue_status','claim','queue_result','queue_failure'];
+ const actions=['pending','failure','result','queue_status','claim','queue_result','queue_failure','inventory'];
  if(!actions.includes(b.action))return jsonReply({ok:false});
  const queueAction=b.action.startsWith('queue_')||b.action==='claim',id=identity(b.cert,b.grader);
- if(!['queue_status','claim'].includes(b.action)&&!id)return jsonReply({ok:false});
+ if(!['queue_status','claim','inventory'].includes(b.action)&&!id)return jsonReply({ok:false});
  if(['result','queue_result'].includes(b.action)&&!validResult(b.result,id))return jsonReply({ok:false});
  const lock=LockService.getScriptLock();
  if(!lock.tryLock(15000))return jsonReply({ok:false});
  try{
   const s=SpreadsheetApp.openById(p.getProperty('WFCS_SPREADSHEET_ID')).getSheetByName(WFCS_TAB);
   if(!headerOK(s))return jsonReply({ok:false});
+  if(b.action==='inventory')return jsonReply(inventoryPage(s,b));
   if(queueAction){
    if(!queueOK(s))return jsonReply({ok:false,code:'queue_not_configured'});
    if(b.action==='queue_status')return jsonReply({ok:true,queueConfigured:true});
