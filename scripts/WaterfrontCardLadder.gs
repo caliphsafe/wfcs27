@@ -148,11 +148,33 @@ function inventoryPage(s,b){
  const rows=end>=2?s.getRange(start,1,end-start+1,WFCS_HEADERS.length).getDisplayValues().map((cells,i)=>({row:start+i,cells})).filter(r=>String(r.cells[0]||'').trim()).reverse():[];
  return {ok:true,rows,nextBefore:start>2?start:null};
 }
+function remoteLookup(s,b,id){
+ const count=s.getLastRow()-1;
+ if(b.action==='remote_status'){
+  const row=Number(b.row);
+  if(!Number.isSafeInteger(row)||row<2||row>s.getLastRow())return {ok:false};
+  const cells=s.getRange(row,1,1,18).getValues()[0],current=identity(cells[0],cells[1]);
+  if(!current||current.cert!==id.cert||current.grader!==id.grader)return {ok:false};
+  return {ok:true,status:String(cells[2]),cells:cells.map(v=>v instanceof Date?v.toISOString():v)};
+ }
+ if(!queueOK(s))return {ok:false,code:'queue_not_configured'};
+ const inputs=count>0?s.getRange(2,1,count,2).getDisplayValues():[];
+ const i=inputs.findIndex(r=>r[0].trim()===id.cert&&(r[1].trim().toUpperCase()||'PSA')===id.grader);
+ const row=i>=0?i+2:s.getLastRow()+1;
+ if(row>s.getMaxRows())s.insertRowsAfter(s.getMaxRows(),1);
+ if(s.getRange(row,19).getValue())return {ok:true,row};
+ s.getRange(row,1).setNumberFormat('@').setValue(id.cert);
+ s.getRange(row,2).setValue(id.grader);
+ s.getRange(row,3).setValue('Queued');
+ s.getRange(row,18).setValue('Waiting for the connected Chrome companion.');
+ s.getRange(row,19,1,4).setValues([[Utilities.getUuid(),Date.now(),'','']]);
+ SpreadsheetApp.flush();return {ok:true,row};
+}
 function doPost(e){
  let b;try{b=JSON.parse(e.postData.contents)}catch(err){return jsonReply({ok:false})}
  const p=PropertiesService.getScriptProperties();
  if(typeof b?.token!=='string'||!/^[a-f0-9]{64}$/i.test(b.token)||!tokenMatches(digestKey(b.token),p.getProperty('WFCS_RECEIVER_KEY_HASH')))return jsonReply({ok:false});
- const actions=['pending','failure','result','queue_status','claim','queue_result','queue_failure','inventory'];
+ const actions=['pending','failure','result','queue_status','claim','queue_result','queue_failure','inventory','remote_enqueue','remote_status'];
  if(!actions.includes(b.action))return jsonReply({ok:false});
  const queueAction=b.action.startsWith('queue_')||b.action==='claim',id=identity(b.cert,b.grader);
  if(!['queue_status','claim','inventory'].includes(b.action)&&!id)return jsonReply({ok:false});
@@ -163,6 +185,7 @@ function doPost(e){
   const s=SpreadsheetApp.openById(p.getProperty('WFCS_SPREADSHEET_ID')).getSheetByName(WFCS_TAB);
   if(!headerOK(s))return jsonReply({ok:false});
   if(b.action==='inventory')return jsonReply(inventoryPage(s,b));
+  if(['remote_enqueue','remote_status'].includes(b.action))return jsonReply(remoteLookup(s,b,id));
   if(queueAction){
    if(!queueOK(s))return jsonReply({ok:false,code:'queue_not_configured'});
    if(b.action==='queue_status')return jsonReply({ok:true,queueConfigured:true});

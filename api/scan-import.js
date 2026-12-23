@@ -19,6 +19,17 @@ module.exports=async(req,res)=>{
  try{
   if(typeof b==='string')b=JSON.parse(b);
   const id=R.identity(b);
+  if(['remote_enqueue','remote_status'].includes(b.action)){
+   const d=await requestSheet({action:b.action,...id,row:b.row});
+   if(!d.ok)return S.send(res,503,{error:'Remote lookup unavailable. Check the Google Sheet receiver and desktop worker.'});
+   if(b.action==='remote_enqueue')return S.send(res,200,{row:d.row});
+   const c=d.cells||[],status=d.status;
+   if(!['Complete','Partial Card Ladder data'].includes(status))return S.send(res,200,{status});
+   if(c[14]!=='Card Ladder Pro (browser companion)'||!c[3]||!String(c[4]).startsWith(id.grader+' '))return S.send(res,409,{error:'Stored result could not be verified.'});
+   const comps=[6,8,10].filter(i=>Number(c[i])>0).map(i=>({price:Number(c[i]),date:String(c[i+1]).slice(0,10)}));
+   if(!comps.length)return S.send(res,409,{error:'No verified sales stored.'});
+   return S.send(res,200,{status,result:{...id,card:{label:String(c[3]),grade:String(c[4])},cardLadderValue:Number(c[5])>0?Number(c[5]):null,averageComp:Math.round(comps.reduce((a,x)=>a+x.price,0)/comps.length*100)/100,comps,source:c[14],valueSource:'cardladder',isFallback:false,completeness:status==='Complete'?'complete':'partial',retrievedAt:String(c[15])}});
+  }
   if(b.action==='result'){
    const result=R.normalize(b);
    const sheet=await sendSheet({action:'result',...id,result});
